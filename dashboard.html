@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTL — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <a href="home-page.html">الرئيسية</a>
+    <a href="team-committees.html">لجان الفريق</a>
+    <button id="logout-btn" class="nav-button" type="button">تسجيل الخروج</button>
+</nav>
+
+<section class="section">
+    <div id="notice" class="notice" hidden></div>
+    <div id="profile-card" class="panel profile-card"></div>
+    <div id="pending-box"></div>
+
+    <div class="dashboard-grid" id="panels">
+        <section class="panel" id="approvals-panel" hidden></section>
+        <section class="panel" id="activities-admin" hidden></section>
+        <section class="panel" id="board-admin" hidden></section>
+        <section class="panel" id="pharmacies-admin" hidden></section>
+    </div>
+</section>
+
+<script type="module" src="assets/js/dashboard.js"></script>
+</body>
+</html>

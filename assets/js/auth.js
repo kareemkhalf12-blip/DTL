@@ -1,0 +1,34 @@
+import { supabase, isConfigured } from './supabase-client.js';
+
+const form = document.getElementById('login-form');
+const notice = document.getElementById('notice');
+
+const showNotice = (message, kind = 'error') => {
+  notice.hidden = false;
+  notice.textContent = message;
+  notice.className = `notice notice-${kind}`;
+};
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const data = new FormData(form);
+  const { error } = await supabase.auth.signInWithPassword({
+    email: String(data.get('email') ?? ''),
+    password: String(data.get('password') ?? '')
+  });
+  if (error) {
+    showNotice('بيانات الدخول غير صحيحة');
+    return;
+  }
+  window.location.href = 'dashboard.html';
+});
+
+if (!isConfigured()) {
+  showNotice('المنصة غير متصلة بقاعدة البيانات بعد');
+  form.querySelector('button[type="submit"]').disabled = true;
+} else {
+  // Already signed in? Go straight to the dashboard.
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (session) window.location.href = 'dashboard.html';
+  });
+}
