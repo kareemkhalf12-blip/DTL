@@ -69,16 +69,12 @@ test('malformed metadata is rejected cleanly', async () => {
   );
 });
 
-test('activity permissions are branch- and committee-scoped', async () => {
-  const { db, b, hrA, hrB, prA, memberA } = await setup();
+test('activity permissions: HR manages both branches, others are rejected', async () => {
+  const { db, b, hrA, prA, memberA } = await setup();
   await actAs(db, hrA);
   let res = await db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة','قوافل') returning id`, [b.komhamada]);
   assert.equal(res.rows.length, 1);
-  await assert.rejects(
-    db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة ب','قوافل')`, [b.damanhour]),
-    /row-level security/
-  );
-  await actAs(db, hrB);
+  // HR has the Super Admin's powers over convoys: both branches.
   res = await db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة ب','قوافل') returning id`, [b.damanhour]);
   assert.equal(res.rows.length, 1);
   await actAs(db, prA);

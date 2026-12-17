@@ -98,16 +98,19 @@ test('set_member_titles rpc replaces titles atomically and is super admin only',
   assert.equal(rows.length, 0);
 });
 
-test('activity media follows the activity branch', async () => {
-  const { db, b, hrA, hrB } = await setup();
+test('activity media: any HR supervisor can manage it (super admin powers)', async () => {
+  const { db, b, hrA, hrB, memberA } = await setup();
   await actAs(db, hrA);
   const act = await db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة','قوافل') returning id`, [b.komhamada]);
   const activityId = act.rows[0].id;
   const ins = await db.query(`insert into activity_media (activity_id, kind, url) values ($1,'image','https://x/a.jpg') returning id`, [activityId]);
   assert.equal(ins.rows.length, 1);
   await actAs(db, hrB);
+  const other = await db.query(`insert into activity_media (activity_id, kind, url) values ($1,'image','https://x/b.jpg') returning id`, [activityId]);
+  assert.equal(other.rows.length, 1, 'HR manages both branches');
+  await actAs(db, memberA);
   await assert.rejects(
-    db.query(`insert into activity_media (activity_id, kind, url) values ($1,'image','https://x/b.jpg')`, [activityId]),
+    db.query(`insert into activity_media (activity_id, kind, url) values ($1,'image','https://x/c.jpg')`, [activityId]),
     /row-level security/
   );
 });

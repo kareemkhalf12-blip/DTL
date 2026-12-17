@@ -11,7 +11,8 @@ import { labelFileInputs } from './lib/file-input.js';
 export async function renderActivitiesAdmin(profile) {
   const panel = document.getElementById('activities-admin');
   panel.hidden = false;
-  const isSuper = profile.role === 'super_admin';
+  // HR supervisors manage convoys across both branches like the Super Admin.
+  const isSuper = profile.role === 'super_admin' || profile.committee_code === 'HR';
 
   let branches = [];
   if (isSuper) {
