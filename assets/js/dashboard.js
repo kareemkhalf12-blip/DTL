@@ -1,6 +1,6 @@
 import { supabase, isConfigured } from './supabase-client.js';
 import { getOwnProfile, listPendingMembers, setProfileStatus } from './data/profiles.js';
-import { isApproved, isSuperAdmin, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
+import { isApproved, isSuperAdmin, isHrSupervisor, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
 import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
 import { renderPharmaciesAdmin } from './pharmacies-admin.js';
@@ -120,6 +120,10 @@ async function boot() {
   }
   if (isSuperAdmin(profile)) {
     window.location.replace('admin.html'); // the Super Admin's main page
+    return;
+  }
+  if (isHrSupervisor(profile)) {
+    window.location.replace('hr.html'); // the HR supervisor's main page
     return;
   }
   document.getElementById('panels').hidden = false;

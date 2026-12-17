@@ -1,4 +1,4 @@
-import { listHrFiles } from '../data/hr-files.js';
+import { listHrFiles, fileHref } from '../data/hr-files.js';
 import { filterHrFiles } from '../lib/filters.js';
 import { escapeHtml } from '../lib/escape.js';
 
@@ -28,6 +28,7 @@ export async function renderHrFiles() {
   const fileType = document.getElementById('file-type');
 
   let files = [];
+  let hrefs = new Map();
 
   function renderRows() {
     const filtered = filterHrFiles(files, {
@@ -42,13 +43,14 @@ export async function renderHrFiles() {
         <td>${escapeHtml(f.profiles?.full_name ?? '—')}</td>
         <td>${escapeHtml(f.department ?? '—')}</td>
         <td>${escapeHtml(f.file_type ?? '—')}</td>
-        <td><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">فتح الملف</a></td>
+        <td><a href="${escapeHtml(hrefs.get(f.id) ?? '#')}" target="_blank" rel="noopener">فتح الملف</a></td>
         <td>${escapeHtml(new Date(f.created_at).toLocaleDateString('ar-EG'))}</td>
       </tr>`).join('');
   }
 
   try {
     files = await listHrFiles();
+    hrefs = new Map(await Promise.all(files.map(async (f) => [f.id, await fileHref(f.url).catch(() => '#')])));
     const departments = [...new Set(files.map((f) => f.department).filter(Boolean))];
     const types = [...new Set(files.map((f) => f.file_type).filter(Boolean))];
     department.innerHTML += departments.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');

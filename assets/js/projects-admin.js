@@ -9,8 +9,8 @@ import { renderProjectCard } from './lib/render.js';
 import { escapeHtml } from './lib/escape.js';
 import { labelFileInputs } from './lib/file-input.js';
 
-export async function renderProjectsAdmin() {
-  const panel = document.getElementById('tab-projects');
+export async function renderProjectsAdmin(containerId = 'tab-projects') {
+  const panel = document.getElementById(containerId);
   panel.innerHTML = `
     <h3 class="panel-title">بروجيكتات الفريق</h3>
     <form id="project-form" class="admin-form">

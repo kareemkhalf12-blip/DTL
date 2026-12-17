@@ -78,10 +78,10 @@ export async function listBranchMembers(branchId) {
   return data;
 }
 
+// Removes the profile AND the auth account (the RPC also checks the caller).
 export async function deleteProfile(id) {
-  const { data, error } = await supabase.from('profiles').delete().eq('id', id).select('id');
+  const { error } = await supabase.rpc('delete_member', { p_profile: id });
   if (error) throw error;
-  ensureAffected(data);
 }
 
 // Directory rows with titles + membership (Super Admin only - enforced by RLS).
