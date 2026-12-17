@@ -9,13 +9,11 @@ The site stays static (HTML/CSS/JS); Supabase provides accounts, data and all pe
 
 ## 2. Create the database
 
-In **SQL Editor**, run these files in this order (paste the whole file each time):
-
-1. `supabase/migrations/202612170001_schema.sql`
-2. `supabase/migrations/202612170002_rls.sql`
-3. `supabase/seed.sql`
+In **SQL Editor**, run every file in `supabase/migrations/` in filename order (paste the whole file each time), then `supabase/seed.sql`.
 
 `seed.sql` creates the two branches (كوم حمادة، دمنهور), the 7 committees per branch (HR, PR, FR, OC, MB, Marketing, PC) and the separate فريق الصيدلة in each branch.
+
+The last migration creates the public `media` storage bucket. Uploads to it are restricted to the Super Admin. The free plan includes ~1GB of storage: for bigger videos use an external URL instead (the forms accept links too), or upgrade the bucket - the storage layer is S3-compatible so a larger provider needs configuration only, not code changes.
 
 ## 3. Connect the site
 

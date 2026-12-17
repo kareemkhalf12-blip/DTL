@@ -18,6 +18,9 @@ const SUPABASE_STUBS = `
   $$;
   create role anon nologin;
   create role authenticated nologin;
+  -- real Supabase grants these to the API roles
+  grant usage on schema auth to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;
 `;
 
 export async function createTestDb() {

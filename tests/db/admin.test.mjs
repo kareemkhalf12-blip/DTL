@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTestDb, actAs, actAsAnon, signupUser, branchIds, committeeId } from './helpers.mjs';
+
+async function setup() {
+  const db = await createTestDb();
+  const b = await branchIds(db);
+  const hrA = await signupUser(db, { fullName: 'HR أ', requestedRole: 'supervisor', branchId: b.komhamada, committeeId: await committeeId(db, b.komhamada, 'HR') });
+  const hrB = await signupUser(db, { fullName: 'HR ب', requestedRole: 'supervisor', branchId: b.damanhour, committeeId: await committeeId(db, b.damanhour, 'HR') });
+  const prA = await signupUser(db, { fullName: 'PR أ', requestedRole: 'supervisor', branchId: b.komhamada, committeeId: await committeeId(db, b.komhamada, 'PR') });
+  const memberA = await signupUser(db, { fullName: 'عضو أ', branchId: b.komhamada, committeeId: await committeeId(db, b.komhamada, 'PR') });
+  const superAdmin = await signupUser(db, { fullName: 'سوبر' });
+  await db.exec(`update profiles set role='super_admin', status='active' where id='${superAdmin}'`);
+  await db.exec(`update profiles set status='active' where id in ('${hrA}','${hrB}','${prA}','${memberA}')`);
+  const { rows } = await db.query(`insert into titles (name) values ('رئيس') returning id`);
+  return { db, b, hrA, hrB, prA, memberA, superAdmin, titleId: rows[0].id };
+}
+
+test('members cannot manage titles or their own titles', async () => {
+  const { db, memberA, titleId } = await setup();
+  await actAs(db, memberA);
+  // no DML grant for members on these tables: the server refuses either way
+  await assert.rejects(db.query(`insert into titles (name) values ('نائب')`), /permission denied|row-level security/);
+  await assert.rejects(db.query(`insert into member_titles (profile_id, title_id) values ($1, $2)`, [memberA, titleId]), /permission denied|row-level security/);
+});
+
+test('membership_status can only be changed by super admin', async () => {
+  const { db, memberA, hrA, superAdmin } = await setup();
+  await actAs(db, memberA);
+  await assert.rejects(db.query(`update profiles set membership_status='suspended' where id=$1`, [memberA]), /غير مسموح/);
+  await actAs(db, hrA);
+  await assert.rejects(db.query(`update profiles set membership_status='suspended' where id=$1`, [memberA]), /غير مسموح/);
+  await actAs(db, superAdmin);
+  const res = await db.query(`update profiles set membership_status='suspended' where id=$1 returning id`, [memberA]);
+  assert.equal(res.rows.length, 1);
+});
+
+test('feedback: members insert their own only; HR reads own branch; others nothing', async () => {
+  const { db, hrA, hrB, prA, memberA } = await setup();
+  await actAsAnon(db);
+  await assert.rejects(db.query(`insert into feedback (message) values ('anon')`), /permission denied|row-level security/);
+  await actAs(db, hrA);
+  await assert.rejects(db.query(`insert into feedback (message) values ('hr')`), /row-level security/);
+  await actAs(db, memberA);
+  const ins = await db.query(`insert into feedback (message) values ('شكوى') returning profile_id`);
+  assert.equal(ins.rows[0].profile_id, memberA);
+  await assert.rejects(db.query(`insert into feedback (profile_id, message) values ($1, 'fake')`, [hrA]), /row-level security/);
+  await actAs(db, prA);
+  assert.equal((await db.query('select id from feedback')).rows.length, 0);
+  await actAs(db, hrA);
+  assert.equal((await db.query('select id from feedback')).rows.length, 1);
+  await actAs(db, hrB);
+  assert.equal((await db.query('select id from feedback')).rows.length, 0);
+});
+
+test('projects, media and member roles are super admin only', async () => {
+  const { db, superAdmin, hrA } = await setup();
+  await actAs(db, hrA);
+  await assert.rejects(db.query(`insert into projects (title) values ('مشروع')`), /permission denied|row-level security/);
+  await actAs(db, superAdmin);
+  const p = await db.query(`insert into projects (title) values ('مشروع') returning id`);
+  const projectId = p.rows[0].id;
+  await db.query(`insert into project_media (project_id, kind, url) values ($1,'image','https://x/y.jpg')`, [projectId]);
+  await db.query(`insert into project_members (project_id, profile_id, role_title) values ($1,$2,'قائد')`, [projectId, hrA]);
+  const media = await db.query('select id from project_media');
+  assert.equal(media.rows.length, 1);
+  const roles = await db.query('select role_title from project_members');
+  assert.equal(roles.rows[0].role_title, 'قائد');
+});

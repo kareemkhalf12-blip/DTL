@@ -48,6 +48,63 @@ create table feedback (
 
 alter table board_members add column year int;
 
+-- ---------------------------------------------------------------------------
+-- RLS for the admin management tables
+-- ---------------------------------------------------------------------------
+alter table titles enable row level security;
+alter table member_titles enable row level security;
+alter table projects enable row level security;
+alter table project_media enable row level security;
+alter table project_members enable row level security;
+alter table feedback enable row level security;
+
+create policy "titles read" on titles for select to authenticated using (true);
+create policy "titles admin" on titles for all to authenticated
+  using (is_super_admin()) with check (is_super_admin());
+
+create policy "member titles read" on member_titles for select to authenticated using (true);
+create policy "member titles admin" on member_titles for all to authenticated
+  using (is_super_admin()) with check (is_super_admin());
+
+create policy "projects read" on projects for select to authenticated using (true);
+create policy "projects admin" on projects for all to authenticated
+  using (is_super_admin()) with check (is_super_admin());
+
+create policy "project media read" on project_media for select to authenticated using (true);
+create policy "project media admin" on project_media for all to authenticated
+  using (is_super_admin()) with check (is_super_admin());
+
+create policy "project members read" on project_members for select to authenticated using (true);
+create policy "project members admin" on project_members for all to authenticated
+  using (is_super_admin()) with check (is_super_admin());
+
+-- Feedback: a member submits their own; HR supervisors read their branch's; Super Admin all.
+create or replace function public.is_active_member() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from profiles where id = auth.uid() and role = 'member' and status = 'active'
+  )
+$$;
+
+create or replace function public.can_read_feedback_of(p_profile uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from profiles p
+    where p.id = p_profile and is_hr_supervisor_of(p.branch_id)
+  )
+$$;
+
+create policy "feedback insert" on feedback for insert to authenticated
+  with check (profile_id = auth.uid() and is_active_member());
+create policy "feedback read" on feedback for select to authenticated
+  using (is_super_admin() or profile_id = auth.uid() or can_read_feedback_of(profile_id));
+create policy "feedback delete" on feedback for delete to authenticated
+  using (is_super_admin());
+
+-- DML is granted as in Supabase's convention; RLS policies decide who may use it
+grant select, insert, update, delete on titles, member_titles, projects, project_media, project_members to authenticated;
+grant select, insert, delete on feedback to authenticated;
+
 -- The guard now also protects membership_status from member/supervisor edits.
 create or replace function public.guard_profile_update() returns trigger
 language plpgsql security definer set search_path = public as $$
