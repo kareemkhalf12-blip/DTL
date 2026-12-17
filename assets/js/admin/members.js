@@ -1,15 +1,46 @@
-import { listAllProfilesWithTitles, setMembershipStatus, setMemberTitles } from '../data/profiles.js';
+import { listAllProfilesWithTitles, setMembershipStatus, setMemberTitles, listPendingSupervisors, setProfileStatus } from '../data/profiles.js';
 import { listTitles } from '../data/titles.js';
 import { escapeHtml } from '../lib/escape.js';
 import { membershipLabel, STATUS_LABELS, committeeLabel } from '../lib/labels.js';
+import { filterMembers } from '../lib/filters.js';
 
 const MEMBERSHIP_VALUES = ['active', 'volunteer', 'suspended', 'alumni'];
 
 export async function renderMembers() {
   const panel = document.getElementById('tab-members');
   panel.innerHTML = `
+    <h3 class="panel-title">طلبات المشرفين</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>الاسم</th><th>الفرع</th><th>اللجنة</th><th>القرار</th></tr></thead>
+        <tbody id="admin-pending-supervisors"></tbody>
+      </table>
+    </div>
+    <p id="supervisors-admin-empty" class="muted" hidden>لا توجد طلبات مشرفين</p>
+
     <h3 class="panel-title">الأعضاء</h3>
-    <label class="search-box">بحث بالاسم <input id="member-search" type="search" placeholder="اكتب اسم..."></label>
+    <div class="filter-bar">
+      <label>بحث بالاسم <input id="member-search" type="search" placeholder="اكتب اسم..."></label>
+      <label>الفرع <select id="filter-branch"><option value="">كل الفروع</option></select></label>
+      <label>اللجنة <select id="filter-committee"><option value="">كل اللجان</option></select></label>
+      <label>الدور
+        <select id="filter-role">
+          <option value="">كل الأدوار</option>
+          <option value="super_admin">Super Admin</option>
+          <option value="supervisor">مشرف</option>
+          <option value="member">عضو</option>
+        </select>
+      </label>
+      <label>الحالة
+        <select id="filter-status">
+          <option value="">كل الحالات</option>
+          <option value="pending">قيد المراجعة</option>
+          <option value="active">نشط</option>
+          <option value="rejected">مرفوض</option>
+        </select>
+      </label>
+    </div>
+    <p id="members-count" class="muted"></p>
     <div id="members-notice" class="notice" hidden></div>
     <div class="table-wrap">
       <table class="data-table">
@@ -30,10 +61,34 @@ export async function renderMembers() {
     notice.textContent = message;
   };
 
-  function renderRows(filter = '') {
+  const filterBranch = document.getElementById('filter-branch');
+  const filterCommittee = document.getElementById('filter-committee');
+  const filterRole = document.getElementById('filter-role');
+  const filterStatus = document.getElementById('filter-status');
+  const membersCount = document.getElementById('members-count');
+
+  const currentFilters = () => ({
+    needle: search.value,
+    branchName: filterBranch.value,
+    committeeCode: filterCommittee.value,
+    role: filterRole.value,
+    status: filterStatus.value
+  });
+
+  function fillFilters() {
+    const branches = [...new Set(members.map((m) => m.branches?.name).filter(Boolean))];
+    const committees = [...new Set(members.map((m) => m.committees?.code).filter(Boolean))];
+    filterBranch.innerHTML = '<option value="">كل الفروع</option>'
+      + branches.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+    filterCommittee.innerHTML = '<option value="">كل اللجان</option>'
+      + committees.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(committeeLabel(c))}</option>`).join('');
+  }
+
+  function renderRows() {
+    const filtered = filterMembers(members, currentFilters());
+    membersCount.textContent = `${filtered.length} من ${members.length} حساب`;
     rowsBody.innerHTML = '';
-    const needle = filter.trim();
-    for (const member of members.filter((m) => !needle || m.full_name.includes(needle))) {
+    for (const member of filtered) {
       const myTitleIds = new Set((member.member_titles ?? []).map((t) => t.title_id));
       const options = titles
         .map((t) => `<option value="${escapeHtml(t.id)}" ${myTitleIds.has(t.id) ? 'selected' : ''}>${escapeHtml(t.name)}</option>`)
@@ -60,13 +115,55 @@ export async function renderMembers() {
   async function load() {
     try {
       [titles, members] = await Promise.all([listTitles(), listAllProfilesWithTitles()]);
-      renderRows(search.value);
+      fillFilters();
+      renderRows();
     } catch {
       show('تعذر تحميل الأعضاء');
     }
   }
 
-  search.addEventListener('input', () => renderRows(search.value));
+  const supervisorsBody = document.getElementById('admin-pending-supervisors');
+  const supervisorsEmpty = document.getElementById('supervisors-admin-empty');
+
+  async function loadSupervisors() {
+    supervisorsBody.innerHTML = '';
+    try {
+      const supervisors = await listPendingSupervisors();
+      supervisorsEmpty.hidden = supervisors.length > 0;
+      for (const s of supervisors) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(s.full_name)}</td>
+          <td>${escapeHtml(s.branches?.name ?? '—')}</td>
+          <td>${escapeHtml(s.committees?.code ? committeeLabel(s.committees.code) : '—')}</td>
+          <td>
+            <button class="btn-small btn-approve" data-id="${escapeHtml(s.id)}" data-status="active">موافقة</button>
+            <button class="btn-small btn-reject" data-id="${escapeHtml(s.id)}" data-status="rejected">رفض</button>
+          </td>`;
+        supervisorsBody.appendChild(tr);
+      }
+    } catch {
+      show('تعذر تحميل طلبات المشرفين');
+    }
+  }
+
+  supervisorsBody.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-id]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await setProfileStatus(button.dataset.id, button.dataset.status);
+      await loadSupervisors();
+      await load();
+    } catch {
+      show('حدث خطأ - تأكد من صلاحياتك');
+    }
+  });
+
+  for (const el of [search, filterBranch, filterCommittee, filterRole, filterStatus]) {
+    el.addEventListener('input', renderRows);
+    el.addEventListener('change', renderRows);
+  }
 
   rowsBody.addEventListener('change', async (event) => {
     if (!event.target.matches('.membership-select')) return;
@@ -98,5 +195,6 @@ export async function renderMembers() {
     }
   });
 
+  await loadSupervisors();
   await load();
 }

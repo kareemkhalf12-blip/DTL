@@ -1,12 +1,8 @@
 import { supabase, isConfigured } from './supabase-client.js';
-import {
-  getOwnProfile, listPendingMembers, setProfileStatus,
-  listPendingSupervisors, listAllProfiles
-} from './data/profiles.js';
-import { isApproved, canApproveMembers, canApproveSupervisors, canManageActivities, canManageBoard, canManagePharmacies } from './lib/permissions.js';
+import { getOwnProfile, listPendingMembers, setProfileStatus } from './data/profiles.js';
+import { isApproved, isSuperAdmin, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
 import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
-import { renderBoardAdmin } from './board-admin.js';
 import { renderPharmaciesAdmin } from './pharmacies-admin.js';
 import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
 import { renderProfileCard } from './lib/render.js';
@@ -100,89 +96,6 @@ function renderApprovalsPanel(profile) {
   subscribeToTable('profiles', load);
 }
 
-// --- Super Admin: supervisor approvals + all users -----------------------
-function renderSuperAdminPanel() {
-  const panel = document.getElementById('approvals-panel');
-  panel.hidden = false;
-  panel.innerHTML = `
-    <h3>طلبات المشرفين</h3>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>الاسم</th><th>الفرع</th><th>اللجنة</th><th>القرار</th></tr></thead>
-        <tbody id="pending-supervisors"></tbody>
-      </table>
-    </div>
-    <p id="supervisors-empty" class="muted" hidden>لا توجد طلبات مشرفين</p>
-    <div id="admin-notice" class="notice" hidden></div>
-    <h3 class="panel-subtitle">كل المستخدمين</h3>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>الاسم</th><th>الدور</th><th>الفرع</th><th>اللجنة</th><th>الحالة</th></tr></thead>
-        <tbody id="all-users"></tbody>
-      </table>
-    </div>`;
-
-  const supervisorsBody = document.getElementById('pending-supervisors');
-  const supervisorsEmpty = document.getElementById('supervisors-empty');
-  const usersBody = document.getElementById('all-users');
-  const notice = document.getElementById('admin-notice');
-
-  const showError = () => {
-    notice.hidden = false;
-    notice.className = 'notice notice-error';
-    notice.textContent = 'حدث خطأ - تأكد من صلاحياتك';
-  };
-
-  async function load() {
-    supervisorsBody.innerHTML = '';
-    usersBody.innerHTML = '';
-    try {
-      const [supervisors, users] = await Promise.all([listPendingSupervisors(), listAllProfiles()]);
-      supervisorsEmpty.hidden = supervisors.length > 0;
-      for (const s of supervisors) {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td>${escapeHtml(s.full_name)}</td>
-          <td>${escapeHtml(s.branches?.name ?? '—')}</td>
-          <td>${escapeHtml(s.committees?.code ? committeeLabel(s.committees.code) : '—')}</td>
-          <td>
-            <button class="btn-small btn-approve" data-id="${escapeHtml(s.id)}" data-status="active">موافقة</button>
-            <button class="btn-small btn-reject" data-id="${escapeHtml(s.id)}" data-status="rejected">رفض</button>
-          </td>`;
-        supervisorsBody.appendChild(row);
-      }
-      for (const u of users) {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td>${escapeHtml(u.full_name)}</td>
-          <td>${escapeHtml(ROLE_LABELS[u.role] ?? u.role)}</td>
-          <td>${escapeHtml(u.branches?.name ?? '—')}</td>
-          <td>${escapeHtml(u.committees?.code ? committeeLabel(u.committees.code) : '—')}</td>
-          <td><span class="badge ${escapeHtml(u.status)}">${escapeHtml(STATUS_LABELS[u.status] ?? u.status)}</span></td>`;
-        usersBody.appendChild(row);
-      }
-    } catch {
-      showError();
-    }
-  }
-
-  supervisorsBody.addEventListener('click', async (event) => {
-    const button = event.target.closest('button[data-id]');
-    if (!button) return;
-    button.disabled = true;
-    try {
-      const affected = await setProfileStatus(button.dataset.id, button.dataset.status);
-      if (!affected) showError();
-      await load();
-    } catch {
-      showError();
-    }
-  });
-
-  load();
-  subscribeToTable('profiles', load);
-}
-
 async function boot() {
   if (!isConfigured()) {
     showNotice('المنصة غير متصلة بقاعدة البيانات بعد');
@@ -203,21 +116,15 @@ async function boot() {
     renderPending(profile);
     return; // pending/rejected users get no committee content
   }
-  document.getElementById('panels').hidden = false;
-  if (canApproveSupervisors(profile)) {
-    document.getElementById('logout-btn')?.insertAdjacentHTML('beforebegin', '<a href="admin.html">الإدارة</a>');
-    document.getElementById('pending-box').insertAdjacentHTML('afterend', `
-      <a class="panel shortcut-card" href="admin.html">
-        <strong>الإدارة العليا</strong>
-        <span class="muted">الأعضاء، المشاريع، الآراء والشكاوى، المسميات، مجلس الإدارة السنوي</span>
-      </a>`);
+  if (isSuperAdmin(profile)) {
+    window.location.replace('admin.html'); // the Super Admin's main page
+    return;
   }
+  document.getElementById('panels').hidden = false;
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
   if (canApproveMembers(profile)) renderFeedbackList(document.getElementById('feedback-panel'), { title: 'الآراء والشكاوى' });
   if (profile.role === 'member') renderMemberFeedbackForm();
-  if (canApproveSupervisors(profile)) renderSuperAdminPanel();
   if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
-  if (canManageBoard(profile)) await renderBoardAdmin();
   if (canManagePharmacies(profile)) await renderPharmaciesAdmin(profile);
 }
 

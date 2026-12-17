@@ -1914,3 +1914,44 @@ html[data-theme="light"] .admin-menu .tab-btn:hover {
     width: auto;
   }
 }
+
+/* ---------- MEMBERS FILTER BAR ---------- */
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filter-bar label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.filter-bar input,
+.filter-bar select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(4, 18, 32, 0.65);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.filter-bar select option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+html[data-theme="light"] .filter-bar input,
+html[data-theme="light"] .filter-bar select {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.15);
+}
