@@ -546,3 +546,165 @@ footer { margin-top:40px; border-top:1px solid rgba(255,255,255,.12); padding-to
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+/* ---------- 3D THEME ---------- */
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(0,255,208,.16), transparent 36%),
+    radial-gradient(circle at 88% 24%, rgba(255,105,45,.16), transparent 38%),
+    radial-gradient(circle at 50% 105%, rgba(0,160,255,.2), transparent 42%),
+    radial-gradient(circle at top, var(--dtl-blue-top), var(--dtl-blue-bottom)) fixed;
+}
+body::before {
+  content:""; position:fixed; inset:-20vmax; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(0,255,208,.12), transparent 32%),
+    radial-gradient(circle at 70% 65%, rgba(255,105,45,.12), transparent 34%);
+  animation:floatGlow 16s ease-in-out infinite alternate;
+}
+@keyframes floatGlow {
+  from { transform:translate3d(-2%, -2%, 0) scale(1); }
+  to { transform:translate3d(2%, 3%, 0) scale(1.06); }
+}
+
+/* 3D headings */
+.hero { box-shadow:inset 0 -90px 130px -70px #012f54; }
+.hero h1 {
+  text-shadow:
+    0 1px 0 #c24005, 0 2px 0 #b03a04, 0 3px 0 #9e3403, 0 4px 0 #8c2e02,
+    0 6px 0 #6b2302, 0 14px 28px rgba(0,0,0,.55), 0 0 40px rgba(234,67,1,.7);
+}
+.hero h2 { text-shadow:0 2px 0 rgba(0,0,0,.35), 0 8px 16px rgba(0,0,0,.4); }
+.slogan { filter:drop-shadow(0 5px 0 #8f2c03) drop-shadow(0 14px 22px rgba(0,0,0,.4)); }
+.section-title, .panel-title, .auth-title { text-shadow:0 2px 0 rgba(1,47,84,.55), 0 8px 18px rgba(0,0,0,.35); }
+
+/* 3D navigation */
+.site-nav { box-shadow:0 8px 0 rgba(0,0,0,.22), 0 18px 30px rgba(0,0,0,.3), inset 0 -1px 0 rgba(0,0,0,.35); }
+.site-nav a, .site-nav .nav-button {
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 4px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.site-nav a:hover, .site-nav .nav-button:hover { transform:translateY(-2px); box-shadow:0 6px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+.site-nav a:active, .site-nav .nav-button:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.3); }
+.site-nav a.active { box-shadow:0 4px 0 #8f2c03, 0 10px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+
+/* 3D buttons */
+.btn-primary {
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 6px 0 #9c3003, 0 16px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn-primary:hover { transform:translateY(-3px); box-shadow:0 9px 0 #9c3003, 0 20px 30px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.5); }
+.btn-primary:active { transform:translateY(4px); box-shadow:0 2px 0 #9c3003, 0 6px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn-primary:disabled { transform:none; box-shadow:0 3px 0 #7a4a35; filter:grayscale(.35); }
+
+.btn-small { box-shadow:0 3px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3); transition:transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+.btn-small:hover { transform:translateY(-2px); box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn-small:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.3); }
+.btn-small:disabled { transform:none; }
+
+/* 3D glass panels and forms */
+.panel, .form-card, .admin-dialog {
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 10px 0 rgba(0,0,0,.18), 0 28px 50px -14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.32);
+  backdrop-filter:blur(10px);
+}
+.form-card input:not([type="radio"]), .form-card select,
+.admin-form input, .admin-form textarea, .admin-form select,
+.search-box input, .search-box select, .membership-select, .titles-cell select, .role-input {
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.18);
+}
+
+/* 3D cards */
+.card {
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 8px 0 rgba(1,47,84,.4), 0 24px 42px -6px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.85);
+  transform-style:preserve-3d;
+  transition:transform .35s ease, box-shadow .35s ease;
+}
+.card:hover {
+  transform:perspective(900px) rotateX(4deg) rotateY(-4deg) translateY(-8px) translateZ(16px);
+  box-shadow:0 14px 0 rgba(1,47,84,.4), 0 36px 55px -8px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.9);
+}
+.card::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(135deg, rgba(255,255,255,.5), transparent 38%);
+  opacity:.5;
+}
+
+/* 3D branches */
+.branch-card {
+  box-shadow:0 8px 0 #8f2c03, 0 20px 34px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .3s ease, box-shadow .3s ease;
+}
+.branch-card:hover {
+  transform:perspective(800px) rotateX(6deg) translateY(-6px) translateZ(14px);
+  box-shadow:0 12px 0 #8f2c03, 0 28px 42px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.4);
+}
+
+/* 3D committee cards */
+.committee-card {
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 7px 0 #9c3003, 0 16px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.committee-card:hover {
+  transform:perspective(700px) rotateX(7deg) translateY(-5px) translateZ(12px);
+  box-shadow:0 10px 0 #9c3003, 0 22px 32px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.committee-card.pharmacy { box-shadow:0 7px 0 #008d72, 0 16px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.5); }
+.committee-card.pharmacy:hover { box-shadow:0 10px 0 #008d72, 0 22px 32px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.55); }
+
+/* 3D KPI cards and tabs */
+.kpi {
+  background:linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 6px 0 rgba(0,0,0,.22), 0 18px 28px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.kpi:hover { transform:translateY(-4px) rotateX(4deg); box-shadow:0 10px 0 rgba(0,0,0,.22), 0 24px 34px rgba(0,0,0,.38); }
+.kpi-value { text-shadow:0 2px 0 rgba(0,80,68,.6), 0 0 18px rgba(0,255,208,.45); }
+.tab-btn {
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.tab-btn:hover { transform:translateY(-2px); box-shadow:0 7px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.32); }
+.tab-btn:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.28); }
+.tab-btn.active { box-shadow:0 5px 0 #8f2c03, 0 12px 20px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.4); }
+.tab-btn.active:hover { transform:translateY(-2px); box-shadow:0 7px 0 #8f2c03, 0 14px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.45); }
+
+/* 3D donation, social buttons and shortcut */
+.donation-card {
+  border:4px solid rgba(255,255,255,.85);
+  box-shadow:0 12px 0 rgba(1,47,84,.5), 0 30px 50px -8px rgba(0,0,0,.5);
+  transition:transform .35s ease, box-shadow .35s ease;
+}
+.donation-card:hover {
+  transform:perspective(900px) rotateX(4deg) translateY(-8px) translateZ(14px);
+  box-shadow:0 18px 0 rgba(1,47,84,.5), 0 40px 60px -8px rgba(0,0,0,.55);
+}
+.social-links a {
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 5px 0 #9c3003, 0 12px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+}
+.social-links a:hover { transform:translateY(-4px) scale(1.04); background:#ffffff; color:#012f54; box-shadow:0 9px 0 #9c3003, 0 18px 26px rgba(0,0,0,.35); }
+.social-links a:active { transform:translateY(2px); box-shadow:0 2px 0 #9c3003; }
+.shortcut-card {
+  border:1px solid rgba(0,255,208,.4);
+  box-shadow:0 8px 0 rgba(0,0,0,.22), 0 20px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.shortcut-card:hover { transform:translateY(-4px) rotateX(3deg); box-shadow:0 12px 0 rgba(0,0,0,.22), 0 26px 38px rgba(0,0,0,.4); }
+
+/* touch screens: avoid stuck hover transforms */
+@media (hover:none) {
+  .card:hover, .branch-card:hover, .committee-card:hover, .kpi:hover, .donation-card:hover,
+  .social-links a:hover, .btn-primary:hover, .btn-small:hover, .tab-btn:hover,
+  .site-nav a:hover, .site-nav .nav-button:hover, .shortcut-card:hover { transform:none; }
+}
+
+/* respect reduced motion (final pass for the 3D layer) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .card:hover, .branch-card:hover, .committee-card:hover, .kpi:hover, .donation-card:hover { transform:none; }
+}
