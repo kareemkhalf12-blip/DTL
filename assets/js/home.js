@@ -3,6 +3,7 @@ import { listActivities } from './data/activities.js';
 import { listBoardMembers } from './data/board-members.js';
 import { listPharmacies } from './data/pharmacies.js';
 import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard } from './lib/render.js';
+import { latestBoardYear } from './lib/board.js';
 
 const EMPTY_ACTIVITIES = '<div class="card">لا توجد أنشطة منشورة بعد</div>';
 const EMPTY_BOARD = '<div class="card">لا يوجد أعضاء مجلس منشورون بعد</div>';
@@ -31,9 +32,11 @@ async function loadBoardMembers() {
     return;
   }
   try {
-    const members = await listBoardMembers();
-    container.innerHTML = members.length
-      ? members.map(renderBoardMemberCard).join('')
+    const rows = await listBoardMembers();
+    const year = latestBoardYear(rows);
+    const shown = year === null ? rows : rows.filter((r) => r.year === year);
+    container.innerHTML = shown.length
+      ? shown.map(renderBoardMemberCard).join('')
       : EMPTY_BOARD;
   } catch {
     container.innerHTML = '<div class="card">تعذر تحميل أعضاء المجلس</div>';
