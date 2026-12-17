@@ -8,21 +8,17 @@ import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
 import { renderBoardAdmin } from './board-admin.js';
 import { renderPharmaciesAdmin } from './pharmacies-admin.js';
+import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
 const pendingBox = document.getElementById('pending-box');
-
-const ROLE_LABELS = { super_admin: 'Super Admin', supervisor: 'مشرف', member: 'عضو' };
-const STATUS_LABELS = { pending: 'قيد المراجعة', active: 'نشط', rejected: 'مرفوض' };
 
 const showNotice = (message, kind = 'error') => {
   notice.hidden = false;
   notice.textContent = message;
   notice.className = `notice notice-${kind}`;
 };
-
-export const committeeLabel = (code) => (code === 'Pharmacy' ? 'فريق الصيدلة' : code);
 
 function renderProfile(profile) {
   const rows = [
