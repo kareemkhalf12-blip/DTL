@@ -86,6 +86,7 @@ export function renderFeedbackItem(item) {
   return `<div class="feedback-item">
     <div class="feedback-head">
       <strong>${escapeHtml(item.profiles?.full_name ?? 'عضو')}</strong>
+      ${item.profiles?.branches?.name ? `<span class="muted">${escapeHtml(item.profiles.branches.name)}</span>` : ''}
       <span class="muted">${escapeHtml(item.created_at ? new Date(item.created_at).toLocaleDateString('ar-EG') : '')}</span>
     </div>
     <p>${escapeHtml(item.message)}</p>

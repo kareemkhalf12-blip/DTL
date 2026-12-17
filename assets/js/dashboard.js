@@ -10,6 +10,7 @@ import { renderBoardAdmin } from './board-admin.js';
 import { renderPharmaciesAdmin } from './pharmacies-admin.js';
 import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
 import { renderProfileCard } from './lib/render.js';
+import { renderMemberFeedbackForm, renderFeedbackList } from './member-feedback.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
@@ -205,6 +206,8 @@ async function boot() {
   }
   document.getElementById('panels').hidden = false;
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
+  if (canApproveMembers(profile)) renderFeedbackList(document.getElementById('feedback-panel'), { title: 'الآراء والشكاوى' });
+  if (profile.role === 'member') renderMemberFeedbackForm();
   if (canApproveSupervisors(profile)) renderSuperAdminPanel();
   if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
   if (canManageBoard(profile)) await renderBoardAdmin();

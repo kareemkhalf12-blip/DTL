@@ -17,7 +17,8 @@ const LOADERS = {
   overview: () => renderOverview(),
   titles: async () => (await import('./admin/titles.js')).renderTitles(),
   members: async () => (await import('./admin/members.js')).renderMembers(),
-  projects: async () => (await import('./admin/projects.js')).renderProjects()
+  projects: async () => (await import('./admin/projects.js')).renderProjects(),
+  feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin()
 };
 
 async function switchTab(name) {
