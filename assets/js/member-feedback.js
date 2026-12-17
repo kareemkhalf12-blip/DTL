@@ -1,6 +1,7 @@
 import { insertFeedback, listFeedback } from './data/feedback.js';
 import { renderFeedbackItem } from './lib/render.js';
 import { escapeHtml } from './lib/escape.js';
+import { subscribeToTable } from './lib/realtime.js';
 
 // Member side: submit an opinion/complaint (never anonymous - the author is the session user).
 export function renderMemberFeedbackForm() {
@@ -40,12 +41,16 @@ export async function renderFeedbackList(container, { title }) {
   container.hidden = false;
   container.innerHTML = `<h3>${escapeHtml(title)}</h3><div id="feedback-items"><p class="muted">جارٍ التحميل...</p></div>`;
   const items = document.getElementById('feedback-items');
-  try {
-    const feedback = await listFeedback();
-    items.innerHTML = feedback.length
-      ? feedback.map(renderFeedbackItem).join('')
-      : '<p class="muted">لا توجد آراء أو شكاوى</p>';
-  } catch {
-    items.innerHTML = '<p class="muted">تعذر تحميل الآراء والشكاوى</p>';
-  }
+  const load = async () => {
+    try {
+      const feedback = await listFeedback();
+      items.innerHTML = feedback.length
+        ? feedback.map(renderFeedbackItem).join('')
+        : '<p class="muted">لا توجد آراء أو شكاوى</p>';
+    } catch {
+      items.innerHTML = '<p class="muted">تعذر تحميل الآراء والشكاوى</p>';
+    }
+  };
+  await load();
+  subscribeToTable('feedback', load);
 }

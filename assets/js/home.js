@@ -2,8 +2,10 @@ import { isConfigured } from './supabase-client.js';
 import { listActivities } from './data/activities.js';
 import { listBoardMembers } from './data/board-members.js';
 import { listPharmacies } from './data/pharmacies.js';
-import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard } from './lib/render.js';
+import { listBranches } from './data/branches.js';
+import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderBranchCard } from './lib/render.js';
 import { latestBoardYear } from './lib/board.js';
+import { subscribeToTable } from './lib/realtime.js';
 
 const EMPTY_ACTIVITIES = '<div class="card">لا توجد أنشطة منشورة بعد</div>';
 const EMPTY_BOARD = '<div class="card">لا يوجد أعضاء مجلس منشورون بعد</div>';
@@ -59,6 +61,23 @@ async function loadPharmacies() {
   }
 }
 
+async function loadBranches() {
+  const container = document.getElementById('branches');
+  if (!isConfigured()) return;
+  try {
+    const branches = await listBranches();
+    container.innerHTML = branches.map(renderBranchCard).join('');
+  } catch {
+    // keep the static fallback below the section
+  }
+}
+
 loadActivities();
 loadBoardMembers();
 loadPharmacies();
+loadBranches();
+
+// live updates while the page is open
+subscribeToTable('activities', loadActivities);
+subscribeToTable('board_members', loadBoardMembers);
+subscribeToTable('pharmacies', loadPharmacies);

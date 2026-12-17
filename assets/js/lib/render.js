@@ -93,6 +93,13 @@ export function renderFeedbackItem(item) {
   </div>`;
 }
 
+export function renderBranchCard(branch) {
+  return `<div class="branch-card">
+    ${escapeHtml(branch.name)}
+    ${branch.is_main ? '<small>الفرع الرئيسي</small>' : ''}
+  </div>`;
+}
+
 export function renderCommitteeCard({ branchSlug, code, kind }) {
   const label = kind === 'pharmacy' ? 'فريق الصيدلة' : code;
   const href = `committee.html?branch=${encodeURIComponent(branchSlug)}&amp;committee=${encodeURIComponent(code)}`;

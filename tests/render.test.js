@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard,
-  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem
+  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem, renderBranchCard
 } from '../assets/js/lib/render.js';
 
 test('renders title, category and description', () => {
@@ -59,6 +59,13 @@ test('feedback item escapes message and name', () => {
   const html = renderFeedbackItem({ message: '<script>x</script>', created_at: '2026-01-01', profiles: { full_name: '<i>اسم</i>' } });
   assert.ok(!html.includes('<script>'));
   assert.ok(!html.includes('<i>اسم</i>'));
+});
+
+test('branch card escapes name and marks the main branch', () => {
+  const html = renderBranchCard({ name: '<b>فرع</b>', is_main: true });
+  assert.ok(!html.includes('<b>فرع</b>'));
+  assert.match(html, /الفرع الرئيسي/);
+  assert.ok(!renderBranchCard({ name: 'دمنهور', is_main: false }).includes('الفرع الرئيسي'));
 });
 
 test('escapes user content (XSS)', () => {

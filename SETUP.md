@@ -9,7 +9,7 @@ The site stays static (HTML/CSS/JS); Supabase provides accounts, data and all pe
 
 ## 2. Create the database
 
-In **SQL Editor**, run every file in `supabase/migrations/` in filename order (paste the whole file each time), then `supabase/seed.sql`.
+In **SQL Editor**, run every file in `supabase/migrations/` in filename order (paste the whole file each time), then `supabase/seed.sql` and `supabase/seed-discounts.sql` (the 106 member-discount entries imported from the old site.html).
 
 `seed.sql` creates the two branches (كوم حمادة، دمنهور), the 7 committees per branch (HR, PR, FR, OC, MB, Marketing, PC) and the separate فريق الصيدلة in each branch.
 
@@ -17,12 +17,14 @@ The last migration creates the public `media` storage bucket. Uploads to it are 
 
 ## 3. Connect the site
 
-In **Project Settings → API** copy the **Project URL** and the **anon public key** into `assets/js/config.js`:
+In **Project Settings → API** copy the **Project URL** and the **anon public key**.
 
-```js
-export const SUPABASE_URL = 'https://<project>.supabase.co';
-export const SUPABASE_ANON_KEY = '<anon key>';
-```
+The site is static (no build step), so environment variables are compiled into a small config module:
+
+1. Copy `.env.example` to `.env` and fill both values.
+2. Run `npm.cmd run config` - it regenerates `assets/js/config.js` from `.env`.
+
+(You can also edit `assets/js/config.js` by hand; `.env` is git-ignored and `config.js` keeps only public values.)
 
 The anon key is public by design - it is safe in the page. **Never** put the `service_role` key in the site.
 

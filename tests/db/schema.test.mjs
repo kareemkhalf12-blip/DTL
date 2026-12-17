@@ -15,6 +15,17 @@ test('admin management tables exist', async () => {
   assert.equal(board.rows.length, 1);
 });
 
+test('discount members table preserves legacy ids', async () => {
+  const db = await createTestDb();
+  const { rows } = await db.query(`select to_regclass('public.discount_members') as t`);
+  assert.ok(rows[0].t);
+  await db.exec(`insert into discount_members (legacy_id, full_name, family_members) values (1, 'أحمد', array['أ','ب'])`);
+  await assert.rejects(
+    db.exec(`insert into discount_members (legacy_id, full_name) values (1, 'مكرر')`),
+    /duplicate key/
+  );
+});
+
 test('seed has both branches and 8 committees per branch', async () => {
   const db = await createTestDb();
   const branches = (await db.query('select name, slug, is_main from branches order by slug')).rows;

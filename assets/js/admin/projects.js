@@ -7,6 +7,7 @@ import { listAllProfiles } from '../data/profiles.js';
 import { uploadMedia } from '../data/storage.js';
 import { renderProjectCard } from '../lib/render.js';
 import { escapeHtml } from '../lib/escape.js';
+import { subscribeToTable } from '../lib/realtime.js';
 
 export async function renderProjects() {
   const panel = document.getElementById('tab-projects');
@@ -220,6 +221,9 @@ export async function renderProjects() {
   try {
     profiles = await listAllProfiles();
     await reload();
+    for (const table of ['projects', 'project_media', 'project_members']) {
+      subscribeToTable(table, reload);
+    }
   } catch {
     show('تعذر تحميل المشاريع');
   }

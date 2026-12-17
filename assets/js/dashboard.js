@@ -11,6 +11,7 @@ import { renderPharmaciesAdmin } from './pharmacies-admin.js';
 import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
 import { renderProfileCard } from './lib/render.js';
 import { renderMemberFeedbackForm, renderFeedbackList } from './member-feedback.js';
+import { subscribeToTable } from './lib/realtime.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
@@ -95,6 +96,7 @@ function renderApprovalsPanel(profile) {
   });
 
   load();
+  subscribeToTable('profiles', load);
 }
 
 // --- Super Admin: supervisor approvals + all users -----------------------

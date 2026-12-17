@@ -1,5 +1,14 @@
 import { supabase } from '../supabase-client.js';
 
+export async function listBranches() {
+  const { data, error } = await supabase
+    .from('branches')
+    .select('id, name, slug, is_main')
+    .order('is_main', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
 export async function listCommitteesByBranch(branchId) {
   const { data, error } = await supabase
     .from('committees')
