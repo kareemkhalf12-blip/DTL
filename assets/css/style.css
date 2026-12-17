@@ -415,6 +415,16 @@ footer {
 .titles-cell select { min-width:160px; min-height:70px; border-radius:10px; font-family:inherit; }
 @media (max-width:700px){ .tab-bar { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; } .tab-btn { white-space:nowrap; } .kpi-grid { grid-template-columns:1fr; } }
 
+/* ---------- PROJECTS / DIALOG ---------- */
+.row-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.media-list { margin:10px 0; }
+.media-item { display:flex; gap:10px; align-items:center; margin-bottom:8px; word-break:break-all; flex-wrap:wrap; }
+.member-role-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+.member-role-row .role-input { flex:1; min-width:140px; padding:8px; border-radius:8px; font-family:inherit; }
+.admin-dialog { width:min(640px, 92vw); border:none; border-radius:20px; padding:24px; background:#0a3a5c; color:#fff; }
+.admin-dialog::backdrop { background:rgba(0,0,0,.6); }
+@media (max-width:700px){ .admin-dialog { width:96vw; padding:16px; } }
+
 /* ---------- MOBILE POLISH ---------- */
 @media (max-width:700px){
   .section { padding:24px 14px; margin:36px auto; }
