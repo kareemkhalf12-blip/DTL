@@ -1,10 +1,12 @@
 import { isConfigured } from './supabase-client.js';
 import { listActivities } from './data/activities.js';
 import { listBoardMembers } from './data/board-members.js';
-import { renderActivityCard, renderBoardMemberCard } from './lib/render.js';
+import { listPharmacies } from './data/pharmacies.js';
+import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard } from './lib/render.js';
 
 const EMPTY_ACTIVITIES = '<div class="card">لا توجد أنشطة منشورة بعد</div>';
 const EMPTY_BOARD = '<div class="card">لا يوجد أعضاء مجلس منشورون بعد</div>';
+const EMPTY_PHARMACIES = '<div class="card">لا توجد صيدليات منشورة بعد</div>';
 
 async function loadActivities() {
   const container = document.getElementById('activities');
@@ -38,5 +40,22 @@ async function loadBoardMembers() {
   }
 }
 
+async function loadPharmacies() {
+  const container = document.getElementById('pharmacies');
+  if (!isConfigured()) {
+    container.innerHTML = EMPTY_PHARMACIES;
+    return;
+  }
+  try {
+    const pharmacies = await listPharmacies();
+    container.innerHTML = pharmacies.length
+      ? pharmacies.map(renderPharmacyCard).join('')
+      : EMPTY_PHARMACIES;
+  } catch {
+    container.innerHTML = '<div class="card">تعذر تحميل الصيدليات</div>';
+  }
+}
+
 loadActivities();
 loadBoardMembers();
+loadPharmacies();

@@ -28,3 +28,18 @@ export function renderBoardMemberCard(member) {
     ${member.title ? `<p class="card-meta">${escapeHtml(member.title)}</p>` : ''}
   </div>`;
 }
+
+export function renderPharmacyCard(pharmacy) {
+  const image = pharmacy.image_url
+    ? `<img class="card-img" src="${escapeHtml(pharmacy.image_url)}" alt="${escapeHtml(pharmacy.name)}" loading="lazy">`
+    : '';
+  const branch = pharmacy.branches?.name
+    ? `<span class="card-meta">${escapeHtml(pharmacy.branches.name)}</span>`
+    : '';
+  return `<div class="card">
+    ${image}
+    <h3>${escapeHtml(pharmacy.name)}</h3>
+    ${pharmacy.description ? `<p>${escapeHtml(pharmacy.description)}</p>` : ''}
+    ${branch}
+  </div>`;
+}

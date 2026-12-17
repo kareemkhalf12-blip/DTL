@@ -3,10 +3,11 @@ import {
   getOwnProfile, signOut, listPendingMembers, setProfileStatus,
   listPendingSupervisors, listAllProfiles
 } from './data/profiles.js';
-import { isApproved, canApproveMembers, canApproveSupervisors, canManageActivities, canManageBoard } from './lib/permissions.js';
+import { isApproved, canApproveMembers, canApproveSupervisors, canManageActivities, canManageBoard, canManagePharmacies } from './lib/permissions.js';
 import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
 import { renderBoardAdmin } from './board-admin.js';
+import { renderPharmaciesAdmin } from './pharmacies-admin.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
@@ -218,6 +219,7 @@ async function boot() {
   if (canApproveSupervisors(profile)) renderSuperAdminPanel();
   if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
   if (canManageBoard(profile)) await renderBoardAdmin();
+  if (canManagePharmacies(profile)) await renderPharmaciesAdmin(profile);
 }
 
 boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));
