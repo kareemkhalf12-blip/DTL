@@ -43,3 +43,9 @@ export function renderPharmacyCard(pharmacy) {
     ${branch}
   </div>`;
 }
+
+export function renderCommitteeCard({ branchSlug, code, kind }) {
+  const label = kind === 'pharmacy' ? 'فريق الصيدلة' : code;
+  const href = `committee.html?branch=${encodeURIComponent(branchSlug)}&amp;committee=${encodeURIComponent(code)}`;
+  return `<a class="committee-card${kind === 'pharmacy' ? ' pharmacy' : ''}" href="${href}">${escapeHtml(label)}</a>`;
+}

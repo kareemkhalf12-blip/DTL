@@ -385,6 +385,17 @@ footer {
 .btn-edit { background:#ffb35c; color:#3a2200; }
 .btn-delete { background:#ff6b6b; color:#3a0000; }
 
+/* ---------- TEAM COMMITTEES ---------- */
+.hero-small { min-height: 45vh; padding: 70px 20px; }
+.team-cta { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+.branch-block { margin-bottom:26px; }
+.branch-block h3 small { font-size:15px; opacity:.8; }
+.committee-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-top:14px; }
+.committee-card { display:block; text-align:center; padding:18px 12px; border-radius:14px; background:linear-gradient(90deg,#ff692d,#db4306); color:#fff; font-weight:800; text-decoration:none; transition:.25s; }
+.committee-card:hover { transform:translateY(-4px) scale(1.03); }
+.committee-card.pharmacy { background:linear-gradient(90deg,#00ffd0,#00ffa2); color:#003a35; }
+.pharmacy-separate { margin-top:18px; padding-top:18px; border-top:1px dashed rgba(255,255,255,.35); }
+
 /* ---------- ADMIN FORMS ---------- */
 .admin-form { display:grid; gap:14px; margin-bottom:18px; }
 .admin-form label { font-weight:700; }
