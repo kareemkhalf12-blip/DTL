@@ -82,11 +82,9 @@ export async function setMembershipStatus(id, membershipStatus) {
   if (error) throw error;
 }
 
-// Replaces the member's titles with exactly titleIds (Super Admin only - enforced by RLS).
+// Replaces the member's titles with exactly titleIds in one transaction.
+// Super Admin only - enforced inside the RPC and by RLS.
 export async function setMemberTitles(profileId, titleIds) {
-  const { error: deleteError } = await supabase.from('member_titles').delete().eq('profile_id', profileId);
-  if (deleteError) throw deleteError;
-  if (!titleIds.length) return;
-  const { error } = await supabase.from('member_titles').insert(titleIds.map((titleId) => ({ profile_id: profileId, title_id: titleId })));
+  const { error } = await supabase.rpc('set_member_titles', { p_profile: profileId, p_titles: titleIds });
   if (error) throw error;
 }

@@ -53,6 +53,21 @@ test('feedback: members insert their own only; HR reads own branch; others nothi
   assert.equal((await db.query('select id from feedback')).rows.length, 0);
 });
 
+test('set_member_titles rpc replaces titles atomically and is super admin only', async () => {
+  const { db, titleId, memberA, superAdmin } = await setup();
+  await actAs(db, memberA);
+  await assert.rejects(db.query(`select public.set_member_titles($1, array[$2]::uuid[])`, [memberA, titleId]), /غير مسموح/);
+
+  await actAs(db, superAdmin);
+  await db.query(`select public.set_member_titles($1, array[$2]::uuid[])`, [memberA, titleId]);
+  let { rows } = await db.query('select title_id from member_titles where profile_id = $1', [memberA]);
+  assert.deepEqual(rows.map(r => r.title_id), [titleId]);
+
+  await db.query(`select public.set_member_titles($1, '{}'::uuid[])`, [memberA]);
+  ({ rows } = await db.query('select title_id from member_titles where profile_id = $1', [memberA]));
+  assert.equal(rows.length, 0);
+});
+
 test('projects, media and member roles are super admin only', async () => {
   const { db, superAdmin, hrA } = await setup();
   await actAs(db, hrA);
