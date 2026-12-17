@@ -9,3 +9,11 @@ export function filterMembers(members, { needle = '', branchName = '', committee
     && (!status || m.status === status)
   );
 }
+
+export function filterHrFiles(files, { memberName = '', department = '', fileType = '' } = {}) {
+  return files.filter((f) =>
+    (!memberName || (f.profiles?.full_name ?? '').includes(memberName))
+    && (!department || f.department === department)
+    && (!fileType || f.file_type === fileType)
+  );
+}

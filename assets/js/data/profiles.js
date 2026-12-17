@@ -6,13 +6,14 @@ export async function getOwnProfile() {
   if (!user) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, role, status, branch_id, committee_id, branches(name), committees(code)')
+    .select('id, full_name, phone, role, status, branch_id, committee_id, branches(name, slug), committees(code)')
     .eq('id', user.id)
     .single();
   if (error) throw error;
   return {
     ...data,
     branch_name: data.branches?.name ?? null,
+    branch_slug: data.branches?.slug ?? null,
     committee_code: data.committees?.code ?? null
   };
 }
@@ -65,6 +66,22 @@ export async function listAllProfiles() {
     .order('created_at');
   if (error) throw error;
   return data;
+}
+
+// Members of one branch (HR supervisors - enforced by RLS).
+export async function listBranchMembers(branchId) {
+  const { data, error } = await supabase.from('profiles')
+    .select('id, full_name, phone, role, status, membership_status, branches(name), committees(code)')
+    .eq('branch_id', branchId)
+    .order('full_name');
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteProfile(id) {
+  const { data, error } = await supabase.from('profiles').delete().eq('id', id).select('id');
+  if (error) throw error;
+  ensureAffected(data);
 }
 
 // Directory rows with titles + membership (Super Admin only - enforced by RLS).

@@ -7,6 +7,8 @@ import { renderPharmaciesAdmin } from './pharmacies-admin.js';
 import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
 import { renderProfileCard } from './lib/render.js';
 import { renderMemberFeedbackForm, renderFeedbackList } from './member-feedback.js';
+import { renderHrUploadForm } from './hr-member-upload.js';
+import { renderCoursesView } from './courses-view.js';
 import { subscribeToTable } from './lib/realtime.js';
 
 const notice = document.getElementById('notice');
@@ -124,6 +126,8 @@ async function boot() {
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
   if (canApproveMembers(profile)) renderFeedbackList(document.getElementById('feedback-panel'), { title: 'الآراء والشكاوى' });
   if (profile.role === 'member') renderMemberFeedbackForm();
+  if (profile.role === 'member' && profile.committee_code === 'HR') renderHrUploadForm();
+  renderCoursesView();
   if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
   if (canManagePharmacies(profile)) await renderPharmaciesAdmin(profile);
 }

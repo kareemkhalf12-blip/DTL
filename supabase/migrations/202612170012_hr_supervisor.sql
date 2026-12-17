@@ -135,7 +135,11 @@ create policy "project members admin" on project_members for all to authenticate
   using (is_super_admin() or is_hr_supervisor())
   with check (is_super_admin() or is_hr_supervisor());
 
--- 9) Profiles: HR can delete members of its branch; guard allows 'suspended'
+-- 9) Profiles: HR can delete members of its branch; guard allows 'suspended'.
+-- HR also reads every profile (needed to assign members to platform-wide projects);
+-- writes stay branch-scoped.
+create policy "profiles hr read" on profiles for select to authenticated
+  using (is_hr_supervisor());
 create policy "profiles hr delete" on profiles for delete to authenticated
   using (is_hr_supervisor_of(branch_id) and role = 'member');
 

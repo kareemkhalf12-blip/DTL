@@ -5,7 +5,25 @@ const form = document.getElementById('register-form');
 const notice = document.getElementById('notice');
 const branchSelect = document.getElementById('branch-select');
 const committeeSelect = document.getElementById('committee-select');
+const codeField = document.getElementById('code-field');
+const branchField = branchSelect.closest('label');
+const committeeField = committeeSelect.closest('label');
 let committees = [];
+
+// Supervisors register with an invite code - it decides their committee.
+function syncRoleFields() {
+  const isSupervisor = form.querySelector('input[name="role"]:checked').value === 'supervisor';
+  codeField.hidden = !isSupervisor;
+  branchField.hidden = isSupervisor;
+  committeeField.hidden = isSupervisor;
+  branchSelect.disabled = isSupervisor;
+  committeeSelect.disabled = isSupervisor;
+}
+
+for (const radio of form.querySelectorAll('input[name="role"]')) {
+  radio.addEventListener('change', syncRoleFields);
+}
+syncRoleFields();
 
 const showNotice = (message, kind = 'info') => {
   notice.hidden = false;
@@ -45,6 +63,7 @@ form.addEventListener('submit', async (event) => {
     email: String(data.get('email') ?? ''),
     password: String(data.get('password') ?? ''),
     role: String(data.get('role') ?? ''),
+    code: String(data.get('code') ?? ''),
     branchId: branchSelect.value,
     committeeId: committeeSelect.value,
     committees
@@ -69,7 +88,8 @@ form.addEventListener('submit', async (event) => {
           phone: values.phone,
           requested_role: values.role,
           branch_id: values.branchId,
-          committee_id: values.committeeId
+          committee_id: values.committeeId,
+          invite_code: values.code
         }
       }
     }));
@@ -89,7 +109,7 @@ form.addEventListener('submit', async (event) => {
   committees = [];
   showNotice(
     values.role === 'supervisor'
-      ? 'تم إنشاء الحساب - طلبك تحت المراجعة من الإدارة العليا'
+      ? 'تم إنشاء الحساب - الكود صحيح وحسابك اتفعّل'
       : 'تم إنشاء الحساب - طلبك تحت المراجعة من HR',
     'success'
   );

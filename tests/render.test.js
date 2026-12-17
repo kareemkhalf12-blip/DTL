@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard,
-  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem, renderBranchCard, renderOffers
+  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem, renderBranchCard, renderOffers, renderStatCards
 } from '../assets/js/lib/render.js';
 
 test('renders title, category and description', () => {
@@ -66,6 +66,13 @@ test('kpi cards escape and show counts', () => {
   assert.match(html, /إجمالي الأعضاء/);
   assert.match(html, /10/);
   assert.match(html, /المتطوعين النشطين/);
+});
+
+test('stat cards escape labels and show values', () => {
+  const html = renderStatCards([['عدد الأعضاء', 5], ['<b>ملف</b>', 3]]);
+  assert.match(html, /عدد الأعضاء/);
+  assert.match(html, />5</);
+  assert.ok(!html.includes('<b>ملف</b>'));
 });
 
 test('project card escapes title', () => {

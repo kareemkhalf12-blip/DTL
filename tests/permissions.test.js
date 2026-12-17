@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isApproved, isPending, isSuperAdmin, canApproveMembers,
-  canApproveSupervisors, canManageActivities, canManageBoard, canManagePharmacies
+  canApproveSupervisors, canManageActivities, canManageBoard, canManagePharmacies,
+  canManageProjects, canManageCodes, canManageCourses, canManageHrMembers, canReadAllFeedback
 } from '../assets/js/lib/permissions.js';
 
 const superAdmin = { id: '1', role: 'super_admin', status: 'active', committee_code: null };
@@ -41,4 +42,18 @@ test('content helpers', () => {
   assert.equal(canManageActivities(member), false);
   assert.equal(canManagePharmacies(member), false);
   assert.equal(canManageBoard(member), false);
+});
+
+test('HR supervisor helpers', () => {
+  assert.equal(canManageProjects(hrSupervisor), true);
+  assert.equal(canManageProjects(superAdmin), true);
+  assert.equal(canManageProjects(prSupervisor), false);
+  assert.equal(canManageCodes(hrSupervisor), true);
+  assert.equal(canManageCodes(member), false);
+  assert.equal(canManageCourses(hrSupervisor), true);
+  assert.equal(canManageCourses(prSupervisor), false);
+  assert.equal(canManageHrMembers(hrSupervisor), true);
+  assert.equal(canManageHrMembers(prSupervisor), false);
+  assert.equal(canReadAllFeedback(hrSupervisor), true);
+  assert.equal(canReadAllFeedback(prSupervisor), false);
 });

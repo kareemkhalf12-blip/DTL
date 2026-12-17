@@ -66,16 +66,19 @@ export function renderProfileCard(profile) {
     + `<span class="badge ${escapeHtml(profile.status)}">${escapeHtml(STATUS_LABELS[profile.status] ?? profile.status)}</span>`;
 }
 
+export function renderStatCards(items) {
+  return items
+    .map(([label, value]) => `<div class="kpi"><span class="kpi-value">${escapeHtml(value ?? 0)}</span><span class="kpi-label">${escapeHtml(label)}</span></div>`)
+    .join('');
+}
+
 export function renderKpiCards(stats) {
-  const items = [
+  return renderStatCards([
     ['إجمالي الأعضاء', stats.members],
     ['إجمالي القوافل', stats.projects],
     ['إجمالي الأنشطة والحملات', stats.achievements],
     ['المتطوعين النشطين', stats.volunteers]
-  ];
-  return items
-    .map(([label, value]) => `<div class="kpi"><span class="kpi-value">${escapeHtml(value ?? 0)}</span><span class="kpi-label">${label}</span></div>`)
-    .join('');
+  ]);
 }
 
 export function renderProjectCard(project) {

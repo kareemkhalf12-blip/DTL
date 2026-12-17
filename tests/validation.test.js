@@ -23,9 +23,15 @@ test('password minimum 8 and valid email', () => {
 
 test('role limited to member or supervisor', () => {
   assert.equal(validateRegistration({ ...base, role: 'super_admin' }).ok, false);
-  assert.equal(validateRegistration({ ...base, role: 'supervisor' }).ok, true);
+  assert.equal(validateRegistration({ ...base, role: 'supervisor', code: 'ABC123' }).ok, true);
 });
 
 test('committee must belong to branch', () => {
   assert.equal(validateRegistration({ ...base, committeeId: 'c2' }).ok, false);
+});
+
+test('supervisor registration requires an invite code instead of branch/committee', () => {
+  const supervisor = { ...base, role: 'supervisor', branchId: '', committeeId: '' };
+  assert.equal(validateRegistration(supervisor).ok, false);
+  assert.equal(validateRegistration({ ...supervisor, code: 'ABC123' }).ok, true);
 });

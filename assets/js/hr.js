@@ -1,0 +1,80 @@
+import { supabase, isConfigured } from './supabase-client.js';
+import { getOwnProfile, signOut } from './data/profiles.js';
+import { isHrSupervisor } from './lib/permissions.js';
+import { renderHrOverview } from './hr/overview.js';
+
+const notice = document.getElementById('notice');
+const tabBar = document.getElementById('tab-bar');
+const loaded = new Set();
+let profile = null;
+
+const showNotice = (message, kind = 'error') => {
+  notice.hidden = false;
+  notice.className = `notice notice-${kind}`;
+  notice.textContent = message;
+};
+
+const LOADERS = {
+  overview: () => renderHrOverview(profile, showNotice),
+  members: async () => (await import('./hr/members.js')).renderHrMembers(profile),
+  projects: async () => (await import('./projects-admin.js')).renderProjectsAdmin(),
+  courses: async () => (await import('./hr/courses.js')).renderCourses(),
+  feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin(),
+  files: async () => (await import('./hr/files.js')).renderHrFiles(profile),
+  codes: async () => (await import('./hr/codes.js')).renderCodes()
+};
+
+async function switchTab(name) {
+  for (const btn of document.querySelectorAll('.tab-btn')) {
+    btn.classList.toggle('active', btn.dataset.tab === name);
+  }
+  for (const panel of document.querySelectorAll('.tab-panel')) {
+    panel.hidden = panel.id !== `tab-${name}`;
+  }
+  history.replaceState(null, '', `#${name}`);
+  if (loaded.has(name)) return;
+  const loader = LOADERS[name];
+  if (!loader) {
+    document.getElementById(`tab-${name}`).innerHTML = '<p class="muted">قريبًا</p>';
+    return;
+  }
+  try {
+    await loader(profile);
+    loaded.add(name);
+  } catch {
+    showNotice('تعذر تحميل القسم');
+  }
+}
+
+document.getElementById('tab-bar').addEventListener('click', (event) => {
+  const button = event.target.closest('.tab-btn');
+  if (button) switchTab(button.dataset.tab);
+});
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  if (isConfigured()) await signOut();
+  window.location.href = 'login.html';
+});
+
+async function boot() {
+  if (!isConfigured()) {
+    showNotice('المنصة غير متصلة بقاعدة البيانات بعد');
+    return;
+  }
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    window.location.replace('login.html?next=admin.html');
+    return;
+  }
+  profile = await getOwnProfile();
+  if (!isHrSupervisor(profile)) {
+    window.location.replace('dashboard.html');
+    return;
+  }
+  document.getElementById('admin-who').textContent = profile.full_name;
+  tabBar.hidden = false;
+  const hash = window.location.hash.slice(1);
+  await switchTab(Object.hasOwn(LOADERS, hash) ? hash : 'overview');
+}
+
+boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));

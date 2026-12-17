@@ -75,6 +75,7 @@ test('HR manages projects like a super admin', async () => {
 test('HR freezes and deletes members of its own branch only', async () => {
   const { db, hrA, memberA, memberB } = await setup();
   await actAs(db, hrA);
+  assert.ok((await db.query('select id from profiles')).rows.length >= 5, 'HR reads all profiles for project assignment');
   assert.equal((await db.query(`update profiles set status='suspended' where id=$1 returning id`, [memberA])).rows.length, 1);
   assert.equal((await db.query(`update profiles set status='suspended' where id=$1 returning id`, [memberB])).rows.length, 0);
   assert.equal((await db.query(`delete from profiles where id=$1 returning id`, [memberB])).rows.length, 0);
