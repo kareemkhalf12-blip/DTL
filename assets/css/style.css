@@ -142,6 +142,11 @@ body {
     font-size:18px;
 }
 
+.section-sub { margin:-12px 0 25px; opacity:.85; font-size:18px; }
+.card img.card-img { width:100%; border-radius:12px; margin-bottom:14px; display:block; max-height:220px; object-fit:cover; }
+.card .badge { background:rgba(5,53,53,.12); color:#053535; margin-bottom:10px; }
+.card-meta { display:inline-block; margin-top:10px; font-weight:700; opacity:.75; }
+
 /* ---------- ABOUT ---------- */
 
 .about-box {
