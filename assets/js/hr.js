@@ -63,7 +63,7 @@ async function boot() {
   }
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) {
-    window.location.replace('login.html?next=admin.html');
+    window.location.replace('login.html?next=hr.html');
     return;
   }
   profile = await getOwnProfile();
