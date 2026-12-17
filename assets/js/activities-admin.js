@@ -1,6 +1,11 @@
 import { supabase } from './supabase-client.js';
-import { listActivities, listActivitiesByBranch, createActivity, updateActivity, deleteActivity } from './data/activities.js';
+import {
+  listActivities, listActivitiesByBranch, createActivity, updateActivity, deleteActivity,
+  addActivityMedia, removeActivityMedia
+} from './data/activities.js';
+import { uploadMedia } from './data/storage.js';
 import { escapeHtml } from './lib/escape.js';
+import { labelFileInputs } from './lib/file-input.js';
 
 // Rendered for HR supervisors (own branch) and Super Admin (any branch).
 export async function renderActivitiesAdmin(profile) {
@@ -18,7 +23,7 @@ export async function renderActivitiesAdmin(profile) {
     .join('');
 
   panel.innerHTML = `
-    <h3>إدارة معرض الأنشطة والفعاليات</h3>
+    <h3>إدارة القوافل وحملات التوعية</h3>
     <form id="activity-form" class="admin-form">
       <label>العنوان <input name="title" required></label>
       <label>الوصف <textarea name="description" rows="3"></textarea></label>
@@ -26,10 +31,12 @@ export async function renderActivitiesAdmin(profile) {
         <select name="category">
           <option>قوافل</option>
           <option>حملات توعية</option>
-          <option>إنجازات الأطباء</option>
         </select>
       </label>
       <label>رابط الصورة <input name="imageUrl" type="url" placeholder="https://..."></label>
+      <label>أو رفع صورة من السيرفر <input name="imageFile" type="file" accept="image/*"></label>
+      <label>رابط الفيديو <input name="videoUrl" type="url" placeholder="https://..."></label>
+      <label>أو رفع فيديو من السيرفر <input name="videoFile" type="file" accept="video/*"></label>
       ${isSuper ? `<label>الفرع <select name="branchId">${branchOptions}</select></label>` : ''}
       <button class="btn-primary" type="submit">إضافة</button>
     </form>
@@ -40,13 +47,19 @@ export async function renderActivitiesAdmin(profile) {
         <tbody id="activity-rows"></tbody>
       </table>
     </div>
-    <p id="activities-admin-empty" class="muted" hidden>لا توجد أنشطة</p>`;
+    <p id="activities-admin-empty" class="muted" hidden>لا توجد أنشطة</p>
+    <div id="activity-media-box" class="panel media-manager" hidden></div>`;
+
+  labelFileInputs(panel);
 
   const form = document.getElementById('activity-form');
   const rowsBody = document.getElementById('activity-rows');
   const notice = document.getElementById('activity-admin-notice');
   const empty = document.getElementById('activities-admin-empty');
+  const mediaBox = document.getElementById('activity-media-box');
+  let activities = [];
   let editingId = null;
+  let mediaActivityId = null;
 
   const showNotice = (message, kind = 'error') => {
     notice.hidden = false;
@@ -63,7 +76,7 @@ export async function renderActivitiesAdmin(profile) {
   async function load() {
     rowsBody.innerHTML = '';
     try {
-      const activities = isSuper ? await listActivities() : await listActivitiesByBranch(profile.branch_id);
+      activities = isSuper ? await listActivities() : await listActivitiesByBranch(profile.branch_id);
       empty.hidden = activities.length > 0;
       for (const activity of activities) {
         const row = document.createElement('tr');
@@ -72,6 +85,7 @@ export async function renderActivitiesAdmin(profile) {
           <td>${escapeHtml(activity.category)}</td>
           <td>${escapeHtml(activity.branches?.name ?? '—')}</td>
           <td>
+            <button class="btn-small btn-approve" data-media="${escapeHtml(activity.id)}">وسائط</button>
             <button class="btn-small btn-edit" data-id="${escapeHtml(activity.id)}">تعديل</button>
             <button class="btn-small btn-delete" data-id="${escapeHtml(activity.id)}">حذف</button>
           </td>`;
@@ -83,6 +97,70 @@ export async function renderActivitiesAdmin(profile) {
     }
   }
 
+  const showMediaNotice = (message, kind = 'error') => {
+    const el = document.getElementById('media-notice');
+    if (!el) return;
+    el.hidden = false;
+    el.className = `notice notice-${kind}`;
+    el.textContent = message;
+  };
+
+  function renderMediaBox(activity) {
+    if (!activity) return;
+    mediaActivityId = activity.id;
+    mediaBox.hidden = false;
+    const media = activity.activity_media ?? [];
+    mediaBox.innerHTML = `
+      <h4>وسائط: ${escapeHtml(activity.title)}</h4>
+      <div class="media-list">
+        ${media.map((m) => `
+          <div class="media-item">
+            <span class="badge">${m.kind === 'video' ? 'فيديو' : 'صورة'}</span>
+            <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener">${escapeHtml(m.url)}</a>
+            <button type="button" class="btn-small btn-delete media-remove" data-id="${escapeHtml(m.id)}">حذف</button>
+          </div>`).join('') || '<p class="muted">لا توجد وسائط</p>'}
+      </div>
+      <form id="media-form" class="admin-form">
+        <label>النوع
+          <select name="kind"><option value="image">صورة</option><option value="video">فيديو</option></select>
+        </label>
+        <label>ملف <input name="file" type="file" accept="image/*,video/*"></label>
+        <label>أو رابط خارجي <input name="url" type="url" placeholder="https://..."></label>
+        <button class="btn-small btn-approve" type="submit">إضافة وسيط</button>
+      </form>
+      <div id="media-notice" class="notice" hidden></div>`;
+    labelFileInputs(mediaBox);
+
+    mediaBox.querySelector('#media-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      const file = data.get('file');
+      const kind = String(data.get('kind') ?? 'image');
+      let url = String(data.get('url') ?? '').trim();
+      try {
+        if (file && file.size) url = await uploadMedia(file, `activities/${activity.id}/${Date.now()}-${file.name}`);
+        if (!url) return showMediaNotice('اختر ملف أو رابط');
+        await addActivityMedia(activity.id, { kind, url });
+        await load();
+        renderMediaBox(activities.find((a) => a.id === mediaActivityId));
+      } catch {
+        showMediaNotice('حدث خطأ - تأكد من صلاحياتك');
+      }
+    });
+  }
+
+  mediaBox.addEventListener('click', async (event) => {
+    const button = event.target.closest('.media-remove');
+    if (!button) return;
+    try {
+      await removeActivityMedia(button.dataset.id);
+      await load();
+      renderMediaBox(activities.find((a) => a.id === mediaActivityId));
+    } catch {
+      showMediaNotice('حدث خطأ - تأكد من صلاحياتك');
+    }
+  });
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = new FormData(form);
@@ -91,6 +169,7 @@ export async function renderActivitiesAdmin(profile) {
       description: String(data.get('description') ?? '').trim(),
       category: String(data.get('category') ?? ''),
       imageUrl: String(data.get('imageUrl') ?? '').trim(),
+      videoUrl: String(data.get('videoUrl') ?? '').trim(),
       branchId: isSuper ? String(data.get('branchId') ?? '') : profile.branch_id
     };
     if (!payload.title || !payload.branchId) {
@@ -98,6 +177,14 @@ export async function renderActivitiesAdmin(profile) {
       return;
     }
     try {
+      const imageFile = data.get('imageFile');
+      const videoFile = data.get('videoFile');
+      if (imageFile && imageFile.size) {
+        payload.imageUrl = await uploadMedia(imageFile, `activities/${Date.now()}-${imageFile.name}`);
+      }
+      if (videoFile && videoFile.size) {
+        payload.videoUrl = await uploadMedia(videoFile, `activities/${Date.now()}-${videoFile.name}`);
+      }
       if (editingId) {
         await updateActivity(editingId, payload);
       } else {
@@ -106,12 +193,18 @@ export async function renderActivitiesAdmin(profile) {
       resetForm();
       showNotice('تم الحفظ', 'success');
       await load();
+      document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'overview' }));
     } catch {
       showNotice('حدث خطأ - تأكد من صلاحياتك');
     }
   });
 
   rowsBody.addEventListener('click', async (event) => {
+    const mediaButton = event.target.closest('button[data-media]');
+    if (mediaButton) {
+      renderMediaBox(activities.find((a) => a.id === mediaButton.dataset.media));
+      return;
+    }
     const button = event.target.closest('button[data-id]');
     if (!button) return;
     const activity = JSON.parse(button.closest('tr').dataset.activity);
@@ -121,6 +214,7 @@ export async function renderActivitiesAdmin(profile) {
       form.description.value = activity.description ?? '';
       form.category.value = activity.category;
       form.imageUrl.value = activity.image_url ?? '';
+      form.videoUrl.value = activity.video_url ?? '';
       if (isSuper && form.branchId) form.branchId.value = activity.branch_id;
       form.querySelector('button[type="submit"]').textContent = 'تحديث';
       form.scrollIntoView({ behavior: 'smooth' });
@@ -131,6 +225,7 @@ export async function renderActivitiesAdmin(profile) {
       await deleteActivity(activity.id);
       showNotice('تم الحذف', 'success');
       await load();
+      document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'overview' }));
     } catch {
       showNotice('حدث خطأ - تأكد من صلاحياتك');
     }

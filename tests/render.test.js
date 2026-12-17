@@ -12,6 +12,24 @@ test('renders title, category and description', () => {
   assert.match(html, /دمنهور/);
 });
 
+test('activity card renders a video when present', () => {
+  const html = renderActivityCard({ title: 'قافلة', category: 'قوافل', description: null, video_url: 'https://x/v.mp4', image_url: null });
+  assert.match(html, /<video/);
+  assert.match(html, /https:\/\/x\/v\.mp4/);
+  const noVideo = renderActivityCard({ title: 'قافلة', category: 'قوافل' });
+  assert.ok(!noVideo.includes('<video'));
+});
+
+test('activity card renders its media gallery', () => {
+  const html = renderActivityCard({
+    title: 'قافلة', category: 'قوافل',
+    activity_media: [{ kind: 'image', url: 'https://x/a.jpg' }, { kind: 'video', url: 'https://x/v.mp4' }]
+  });
+  assert.match(html, /https:\/\/x\/a\.jpg/);
+  assert.match(html, /<video/);
+  assert.match(html, /https:\/\/x\/v\.mp4/);
+});
+
 test('board member card escapes name', () => {
   const html = renderBoardMemberCard({ full_name: '<i>اسم</i>', title: 'الرئيس', image_url: null });
   assert.ok(!html.includes('<i>اسم</i>'));

@@ -3,15 +3,23 @@ import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './labels.js';
 
 // Every renderer returns an HTML string and escapes all database/user values.
 
+const renderMedia = (kind, url, title) => (kind === 'video'
+  ? `<video class="card-video" controls preload="metadata" style="width:100%;border-radius:12px;margin-bottom:14px;max-height:260px;background:#000">
+       <source src="${escapeHtml(url)}">
+     </video>`
+  : `<img class="card-img" src="${escapeHtml(url)}" alt="${escapeHtml(title)}" loading="lazy">`);
+
 export function renderActivityCard(activity) {
-  const image = activity.image_url
-    ? `<img class="card-img" src="${escapeHtml(activity.image_url)}" alt="${escapeHtml(activity.title)}" loading="lazy">`
+  const image = activity.image_url ? renderMedia('image', activity.image_url, activity.title) : '';
+  const video = activity.video_url ? renderMedia('video', activity.video_url, activity.title) : '';
+  const gallery = (activity.activity_media ?? []).length
+    ? activity.activity_media.map((m) => renderMedia(m.kind, m.url, activity.title)).join('')
     : '';
   const branch = activity.branches?.name
     ? `<span class="card-meta">${escapeHtml(activity.branches.name)}</span>`
     : '';
   return `<div class="card">
-    ${image}
+    ${gallery || `${image}${video}`}
     <span class="badge">${escapeHtml(activity.category)}</span>
     <h3>${escapeHtml(activity.title)}</h3>
     ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
@@ -61,8 +69,8 @@ export function renderProfileCard(profile) {
 export function renderKpiCards(stats) {
   const items = [
     ['إجمالي الأعضاء', stats.members],
-    ['إجمالي البروجيكتات أو القوافل', stats.projects],
-    ['إجمالي الإنجازات', stats.achievements],
+    ['إجمالي القوافل', stats.projects],
+    ['إجمالي الأنشطة والحملات', stats.achievements],
     ['المتطوعين النشطين', stats.volunteers]
   ];
   return items
