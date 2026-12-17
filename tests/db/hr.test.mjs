@@ -133,12 +133,12 @@ test('suspended members cannot submit feedback', async () => {
   await assert.rejects(db.query(`insert into feedback (message) values ('x')`), /row-level security/);
 });
 
-test('activity sheet: HR writes own branch, member reads own', async () => {
+test('activity sheet: HR writes own branch; the member cannot read it', async () => {
   const { db, hrA, memberA, memberB } = await setup();
   await actAs(db, hrA);
   const entry = await db.query(`insert into member_activity_sheet (profile_id, title, notes) values ($1,'نشاط','ملاحظة') returning id`, [memberA]);
   assert.equal(entry.rows.length, 1);
   await assert.rejects(db.query(`insert into member_activity_sheet (profile_id, title) values ($1,'x')`, [memberB]), /row-level security/);
   await actAs(db, memberA);
-  assert.equal((await db.query('select id from member_activity_sheet')).rows.length, 1);
+  assert.equal((await db.query('select id from member_activity_sheet')).rows.length, 0, 'internal HR notes');
 });
