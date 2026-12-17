@@ -9,6 +9,7 @@ import { renderActivitiesAdmin } from './activities-admin.js';
 import { renderBoardAdmin } from './board-admin.js';
 import { renderPharmaciesAdmin } from './pharmacies-admin.js';
 import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
+import { renderProfileCard } from './lib/render.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
@@ -21,15 +22,7 @@ const showNotice = (message, kind = 'error') => {
 };
 
 function renderProfile(profile) {
-  const rows = [
-    ['الاسم', profile.full_name],
-    ['الدور', ROLE_LABELS[profile.role] ?? profile.role],
-    ['الفرع', profile.branch_name ?? '—'],
-    ['اللجنة', profile.committee_code ? committeeLabel(profile.committee_code) : '—']
-  ];
-  profileCard.innerHTML = rows
-    .map(([label, value]) => `<div><span class="muted">${label}:</span> <strong>${value}</strong></div>`)
-    .join('') + `<span class="badge ${profile.status}">${STATUS_LABELS[profile.status] ?? profile.status}</span>`;
+  profileCard.innerHTML = renderProfileCard(profile);
 }
 
 function renderPending(profile) {

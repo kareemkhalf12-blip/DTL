@@ -1,4 +1,5 @@
 import { escapeHtml } from './escape.js';
+import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './labels.js';
 
 // Every renderer returns an HTML string and escapes all database/user values.
 
@@ -42,6 +43,19 @@ export function renderPharmacyCard(pharmacy) {
     ${pharmacy.description ? `<p>${escapeHtml(pharmacy.description)}</p>` : ''}
     ${branch}
   </div>`;
+}
+
+export function renderProfileCard(profile) {
+  const rows = [
+    ['الاسم', profile.full_name],
+    ['الدور', ROLE_LABELS[profile.role] ?? profile.role],
+    ['الفرع', profile.branch_name ?? '—'],
+    ['اللجنة', profile.committee_code ? committeeLabel(profile.committee_code) : '—']
+  ];
+  return rows
+    .map(([label, value]) => `<div><span class="muted">${label}:</span> <strong>${escapeHtml(value)}</strong></div>`)
+    .join('')
+    + `<span class="badge ${escapeHtml(profile.status)}">${escapeHtml(STATUS_LABELS[profile.status] ?? profile.status)}</span>`;
 }
 
 export function renderCommitteeCard({ branchSlug, code, kind }) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard } from '../assets/js/lib/render.js';
+import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard, renderProfileCard } from '../assets/js/lib/render.js';
 
 test('renders title, category and description', () => {
   const html = renderActivityCard({ title: 'قافلة طبية', category: 'قوافل', description: 'وصف', image_url: 'https://x/y.jpg', branches: { name: 'دمنهور' } });
@@ -27,6 +27,17 @@ test('committee card links to the committee page', () => {
   assert.match(html, /HR/);
   const ph = renderCommitteeCard({ branchSlug: 'damanhour', code: 'Pharmacy', kind: 'pharmacy' });
   assert.match(ph, /فريق الصيدلة/);
+});
+
+test('profile card escapes user values', () => {
+  const html = renderProfileCard({
+    full_name: '<img src=x onerror=1>', role: 'member',
+    branch_name: '<b>فرع</b>', committee_code: 'HR', status: 'active'
+  });
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(!html.includes('<b>فرع</b>'));
+  assert.match(html, /&lt;img/);
+  assert.match(html, /HR/);
 });
 
 test('escapes user content (XSS)', () => {
