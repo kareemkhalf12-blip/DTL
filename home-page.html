@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTL — Doctors Towards Life</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;600;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Cairo", sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at top, #0992d2, #012f54);
+    color:white;
+    overflow-x:hidden;
+}
+
+/* ---------- HERO ---------- */
+
+.hero {
+    min-height: 100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:100px 20px;
+    background:
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.6)),
+        url("dtl.jpeg") center/cover;
+}
+
+.hero h1 {
+    font-size:72px;
+    font-weight:800;
+    letter-spacing:4px;
+    text-shadow:0 0 20px #ea4301;
+}
+
+.hero h2 {
+    margin-top:10px;
+    font-size:28px;
+    opacity:.95;
+}
+
+.slogan {
+    margin-top:30px;
+    font-size:32px;
+    background:linear-gradient(90deg,#ff692d,#db4306);
+    color:#ffffff;
+    padding:14px 28px;
+    border-radius:999px;
+    font-weight:800;
+    animation:pulse 2s infinite;
+}
+
+.btn-primary {
+    margin-top: 20px;
+    font-size: 18px;
+    padding: 14px 32px;
+    border-radius: 14px;
+    font-weight: 700;
+
+    background: linear-gradient(90deg,#ff692d,#db4306);
+    color: #ffffff;
+
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0, 255, 208, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 35px rgba(0, 255, 208, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 8px 20px rgba(0, 255, 208, 0.2);
+}
+
+
+@keyframes pulse {
+    0% { box-shadow:0 0 0 0 rgba(0,255,170,.7);}
+    70% { box-shadow:0 0 0 20px rgba(0,255,170,0);}
+    100% { box-shadow:0 0 0 0 rgba(0,255,170,0);}
+}
+
+/* ---------- SECTIONS ---------- */
+
+.section {
+    max-width:1100px;
+    margin:60px auto;
+    padding:40px;
+}
+
+.section-title {
+    font-size:34px;
+    font-weight:800;
+    margin-bottom:25px;
+    color:#ffffff;
+}
+
+.card-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:30px;
+}
+
+.card {
+    background:linear-gradient(160deg,#ffffff,#e9fefe);
+    color:#053535;
+    padding:30px;
+    border-radius:18px;
+    position:relative;
+    overflow:hidden;
+    transition:.35s;
+}
+
+.card::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(120deg,transparent,rgba(0,255,200,.25),transparent);
+    opacity:0;
+    transition:.4s;
+}
+
+.card:hover::after {
+    opacity:1;
+}
+
+.card:hover {
+    transform:translateY(-10px) scale(1.02);
+}
+
+.card h3 {
+    font-size:24px;
+    margin-bottom:14px;
+}
+
+.card p {
+    line-height:1.9;
+    font-size:18px;
+}
+
+/* ---------- ABOUT ---------- */
+
+.about-box {
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(8px);
+    padding:35px;
+    border-radius:20px;
+    font-size:20px;
+    line-height:2;
+}
+
+/* ---------- SOCIAL ---------- */
+
+.social {
+    text-align:center;
+}
+
+.social-links {
+    margin-top:20px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:16px;
+}
+
+.social-links a {
+    text-decoration:none;
+    padding:14px 22px;
+    border-radius:12px;
+    background:linear-gradient(90deg,#ff692d,#db4306);
+    color:#ffffff;
+    font-weight:800;
+    transition:.25s;
+}
+
+.social-links a:hover {
+    transform:scale(1.1);
+    background:white;
+}
+
+/* ---------- CTA ---------- */
+
+.cta {
+    text-align:center;
+    margin:70px auto;
+}
+
+.cta button {
+    font-size:22px;
+    padding:18px 36px;
+    border:none;
+    border-radius:14px;
+    font-weight:800;
+    cursor:pointer;
+    background:linear-gradient(90deg,#00ffd0,#00ffa2);
+    color:#003a35;
+    transition:.3s;
+}
+
+.cta button:hover {
+    transform:scale(1.08);
+}
+
+/* ---------- FOOTER ---------- */
+
+footer {
+    text-align:center;
+    padding:30px;
+    opacity:.85;
+    font-size:15px;
+}
+
+/* ---------- BRANCHES ---------- */
+
+.branches-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:28px;
+    margin-top:25px;
+}
+
+.branch-card {
+    background:linear-gradient(90deg,#ff692d,#db4306);
+    color:#ffffff;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    font-weight:800;
+    font-size:22px;
+    position:relative;
+    overflow:hidden;
+    transition:.3s;
+}
+
+.branch-card small {
+    display:block;
+    font-size:16px;
+    margin-top:8px;
+    font-weight:600;
+}
+
+.branch-card::after {
+    content:"";
+    position:absolute;
+    width:120%;
+    height:120%;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,.5),transparent);
+    top:-100%;
+    left:-100%;
+    transition:.5s;
+}
+
+.branch-card:hover::after {
+    top:100%;
+    left:100%;
+}
+
+.branch-card:hover {
+    transform:scale(1.05) rotate(-1deg);
+}
+/* ---------- DONATION ---------- */
+
+.donation-section {
+    text-align: center;
+}
+
+.donation-card {
+    max-width: 520px;
+    margin: 0 auto;
+    border-radius: 22px;
+    overflow: hidden;
+    position: relative;
+
+    background: linear-gradient(160deg, #ffffff, #e9fefe);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.donation-card img {
+    width: 100%;
+    display: block;
+}
+
+.donation-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* subtle gradient shine */
+.donation-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+    );
+    opacity: 0;
+    transition: 0.4s;
+}
+
+.donation-card:hover::after {
+    opacity: 1;
+}
+
+/* overlay text */
+.donation-overlay {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.7),
+        transparent
+    );
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width:700px){
+    .hero h1 {font-size:46px;}
+    .slogan {font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>DTL</h1>
+    <h2>Doctors Towards Life</h2>
+    <div class="slogan">قادرين نغير</div>
+<div style="margin-top: 2rem;">
+  <a
+    class="btn-primary"
+    href="https://docs.google.com/forms/d/e/1FAIpQLSfHiIJoeyCoTJTch_LEsZ0C9kMew9c0JKm15VVYF4_JxzKnqg/viewform?fbclid=IwY2xjawQRbmxleHRuA2FlbQIxMQBzcnRjBmFwcF9pZAwzNTA2ODU1MzE3MjgAAR7-O9k_HIeCx4B8fI8yF3GJ0bh5Rn04V75KdTsfgZbofk7Bfr49NLjBpR7FDw_aem_fsZaCJ5QiCBeqABu9rbl8g"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    للإنضمام إلى فرع كوم حمادة
+  </a>
+</div>
+<div style="margin-top: 2rem;">
+  <a
+    class="btn-primary"
+    href="https://docs.google.com/forms/d/e/1FAIpQLSfJ4hAibIwQpYQ4aDkXFxQFjB90ZwDBsOl7grD4hxAJpmNOzA/viewform"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    للإنضمام إلى فرع دمنهور
+  </a>
+</div>
+
+</section>
+
+<!-- ABOUT -->
+<section class="section">
+    <div class="section-title">من نحن</div>
+    <div class="about-box">
+        مجموعة من طلاب وخريجي المجال الطبي تهدف إلى تنمية أفراد المجتمع الطبي
+        عن طريق تقديم خدمات طبية وتوعوية <strong>رائدة ومتميزة</strong> للمجتمع،
+        تحت شعار <strong>قادرين نغير</strong>.
+    </div>
+</section>
+
+<!-- VISION + MESSAGE -->
+<section class="section">
+    <div class="card-grid">
+
+        <div class="card">
+            <h3>الرؤية</h3>
+            <p>
+                إعداد جيل من الأطباء متميزين علميًا وبحثيًا ومهاريًا وأخلاقيًا،
+                قادرين على تقديم خدمات طبية وتوعية للمجتمع من خلال العمل التطوعي.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>الرسالة</h3>
+            <p>
+                أطباء متميزين — مجتمع واعٍ بلا أمراض.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- BRANCHES -->
+<section class="section">
+    <div class="section-title">فروعنا</div>
+
+    <div class="branches-grid">
+
+        <div class="branch-card">
+            كوم حمادة
+            <small>الفرع الرئيسي</small>
+        </div>
+
+        <div class="branch-card">
+            دمنهور
+        </div>
+
+    </div>
+</section>
+
+<!-- Donation-->
+<section class="section donation-section">
+    <div class="section-title">التبرعات</div>
+
+    <div class="donation-card">
+        <img src="donation.jpeg" alt="Donation">
+        <div class="donation-overlay">
+            <span>ساهم في دعم رسالتنا</span>
+        </div>
+    </div>
+</section>
+<!-- SOCIAL -->
+<section class="section social">
+    <div class="section-title">منصاتنا</div>
+
+    <div class="social-links">
+        <a href="https://www.facebook.com/share/1AT1P3gidy/" target="_blank">Facebook</a>
+        <a href="https://www.instagram.com/doctors_dtl" target="_blank">Instagram</a>
+        <a href="https://x.com/doctors00" target="_blank">X</a>
+        <a href="https://youtube.com/@doctorstowardslife" target="_blank">YouTube</a>
+        <a href="https://www.linkedin.com/in/doctors-towards-life-b74010374" target="_blank">LinkedIn</a>
+        <a href="https://www.tiktok.com/@doctorstowardslife" target="_blank">TikTok</a>
+    </div>
+</section>
+
+<!-- CTA -->
+<!-- <section class="cta">
+    <button onclick="alert('انضم إلينا وكن جزءًا من التغيير 💚')">
+        انضم لفريق التغيير
+    </button>
+</section> -->
+
+<footer>
+    © DTL — Doctors Towards Life | Volunteering Energy for Better Health
+</footer>
+
+</body>
+</html>
