@@ -8,6 +8,8 @@ import { uploadMedia } from '../data/storage.js';
 import { renderProjectCard } from '../lib/render.js';
 import { escapeHtml } from '../lib/escape.js';
 import { subscribeToTable } from '../lib/realtime.js';
+import { labelFileInputs } from '../lib/file-input.js';
+import { mountDoctorAchievements } from './doctor-achievements.js';
 
 export async function renderProjects() {
   const panel = document.getElementById('tab-projects');
@@ -20,6 +22,7 @@ export async function renderProjects() {
     </form>
     <div id="projects-notice" class="notice" hidden></div>
     <div id="project-list" class="dashboard-grid"></div>
+    <div id="doctor-achievements-admin"></div>
 
     <dialog id="members-dialog" class="admin-dialog">
       <h3>أعضاء المشروع</h3>
@@ -85,6 +88,7 @@ export async function renderProjects() {
           </form>
         </div>
       </div>`).join('') || '<div class="card">لا توجد مشاريع بعد</div>';
+    labelFileInputs(list);
   }
 
   async function reload() {
@@ -219,6 +223,8 @@ export async function renderProjects() {
   });
 
   document.getElementById('close-dialog').addEventListener('click', () => dialog.close());
+
+  mountDoctorAchievements(document.getElementById('doctor-achievements-admin'));
 
   try {
     profiles = await listAllProfilesWithTitles();

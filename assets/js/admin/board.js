@@ -3,6 +3,7 @@ import {
 } from '../data/board-members.js';
 import { uploadMedia } from '../data/storage.js';
 import { escapeHtml } from '../lib/escape.js';
+import { labelFileInputs } from '../lib/file-input.js';
 
 export async function renderBoard() {
   const panel = document.getElementById('tab-board');
@@ -27,6 +28,8 @@ export async function renderBoard() {
       </table>
     </div>
     <p id="board-empty" class="muted" hidden>لا يوجد أعضاء مجلس لهذه السنة</p>`;
+
+  labelFileInputs(panel);
 
   const form = document.getElementById('board-form');
   const yearSelect = document.getElementById('board-year');
