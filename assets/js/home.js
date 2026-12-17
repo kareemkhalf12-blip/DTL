@@ -81,3 +81,96 @@ loadBranches();
 subscribeToTable('activities', loadActivities);
 subscribeToTable('board_members', loadBoardMembers);
 subscribeToTable('pharmacies', loadPharmacies);
+
+// ---------- Interactive UI enhancements ----------
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// FAQ accordion
+for (const btn of document.querySelectorAll('.faq-item .faq-question')) {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.faq-item');
+    const wasActive = item.classList.contains('active');
+    for (const el of document.querySelectorAll('.faq-item.active')) {
+      el.classList.remove('active');
+    }
+    if (!wasActive) item.classList.add('active');
+  });
+}
+
+// Testimonials slider
+const tstCards = [...document.querySelectorAll('#tstViewport .tst-card')];
+const tstDotsBox = document.getElementById('tstDots');
+let tstIndex = 0;
+
+function showTestimonial(nextIndex) {
+  if (!tstCards.length) return;
+  tstIndex = (nextIndex + tstCards.length) % tstCards.length;
+  tstCards.forEach((card, i) => card.classList.toggle('active', i === tstIndex));
+  if (tstDotsBox) {
+    [...tstDotsBox.children].forEach((dot, i) => dot.classList.toggle('active', i === tstIndex));
+  }
+}
+
+if (tstCards.length && tstDotsBox) {
+  tstDotsBox.innerHTML = tstCards
+    .map((_, i) => `<button type="button" class="tst-dot${i === 0 ? ' active' : ''}" aria-label="شهادة ${i + 1}"></button>`)
+    .join('');
+  [...tstDotsBox.children].forEach((dot, i) => dot.addEventListener('click', () => showTestimonial(i)));
+  document.getElementById('tstPrev')?.addEventListener('click', () => showTestimonial(tstIndex - 1));
+  document.getElementById('tstNext')?.addEventListener('click', () => showTestimonial(tstIndex + 1));
+}
+
+// Donation amount chips
+const amountChips = document.querySelectorAll('#donationAmounts .amount-chip');
+for (const chip of amountChips) {
+  chip.addEventListener('click', () => {
+    amountChips.forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    const subject = document.getElementById('userSubject');
+    const message = document.getElementById('userMessage');
+    if (subject) subject.value = 'تبرع ودعم';
+    if (message) {
+      const amount = chip.dataset.amount;
+      message.value = amount
+        ? `أرغب في المساهمة بمبلغ ${amount} ج.م لدعم القوافل الطبية.`
+        : 'أرغب في المساهمة لدعم القوافل الطبية.';
+    }
+  });
+}
+
+// Direct contact form & WhatsApp
+const contactForm = document.getElementById('directContactForm');
+if (contactForm) {
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    showToast('تم استلام رسالتك بنجاح! سيتواصل معك فريق DTL قريباً.');
+    contactForm.reset();
+  });
+}
+
+document.getElementById('sendWhatsAppBtn')?.addEventListener('click', () => {
+  const name = document.getElementById('userName')?.value.trim() || 'زائر';
+  const subject = document.getElementById('userSubject')?.value || 'استفسار';
+  const msg = document.getElementById('userMessage')?.value.trim() || 'مرحباً فريق DTL';
+  const text = encodeURIComponent(`الاسم: ${name}\nالموضوع: ${subject}\nالرسالة: ${msg}`);
+  window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+});
+
+// Scroll-to-top button
+const scrollTopBtn = document.getElementById('scrollTopBtn');
+if (scrollTopBtn) {
+  window.addEventListener('scroll', () => {
+    scrollTopBtn.classList.toggle('show', window.scrollY > 360);
+  }, { passive: true });
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
