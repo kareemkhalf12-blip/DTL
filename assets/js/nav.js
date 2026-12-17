@@ -26,3 +26,42 @@ if (logoutButton) {
     window.location.href = 'login.html';
   });
 }
+
+// Theme switcher (dark / light) persisted in localStorage under DTL_THEME
+function syncThemeUI(isLight) {
+  const icon = document.getElementById('themeToggleIcon');
+  const btn = document.getElementById('theme-toggle-btn');
+  if (icon) {
+    icon.className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  }
+  if (btn) {
+    btn.setAttribute('aria-label', isLight ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح');
+    btn.setAttribute('title', isLight ? 'الوضع الداكن' : 'الوضع الفاتح');
+  }
+}
+
+try {
+  const savedTheme = localStorage.getItem('DTL_THEME');
+  if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+  syncThemeUI(savedTheme === 'light');
+} catch {
+  syncThemeUI(false);
+}
+
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) {
+      document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('DTL_THEME', 'dark'); } catch {}
+      syncThemeUI(false);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('DTL_THEME', 'light'); } catch {}
+      syncThemeUI(true);
+    }
+  });
+}

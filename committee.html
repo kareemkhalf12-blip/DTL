@@ -5,17 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DTL — اللجنة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>try{if(localStorage.getItem('DTL_THEME')==='light')document.documentElement.setAttribute('data-theme','light');}catch{}</script>
 </head>
 <body>
 
 <nav class="site-nav">
-    <a href="home-page.html" class="nav-brand"><span class="brand-mark">DTL</span><span class="brand-sub">Doctors Towards Life</span></a>
-    <a href="home-page.html">الرئيسية</a>
-    <a href="team-committees.html">لجان الفريق</a>
-    <a href="site.html">الخصومات</a>
-    <a href="dashboard.html">لوحة التحكم</a>
-    <button id="logout-btn" class="nav-button" type="button">تسجيل الخروج</button>
+    <a href="home-page.html" class="nav-brand"><span class="brand-mark"><i class="fa-solid fa-heart-pulse"></i></span><span class="brand-sub">Doctors Towards Life</span></a>
+    <a href="home-page.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+    <a href="team-committees.html"><i class="fa-solid fa-users"></i> لجان الفريق</a>
+    <a href="site.html"><i class="fa-solid fa-tags"></i> الخصومات</a>
+    <a href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a>
+    <button id="logout-btn" class="nav-button" type="button"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+    <button type="button" id="theme-toggle-btn" class="theme-toggle-circle" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر">
+        <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
+    </button>
 </nav>
 
 <main>

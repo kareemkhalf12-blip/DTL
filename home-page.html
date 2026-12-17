@@ -6,20 +6,24 @@
 <title>DTL — Doctors Towards Life</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>try{if(localStorage.getItem('DTL_THEME')==='light')document.documentElement.setAttribute('data-theme','light');}catch{}</script>
 </head>
 
 <body>
 
 <nav class="site-nav">
-    <a href="home-page.html" class="nav-brand"><span class="brand-mark">DTL</span><span class="brand-sub">Doctors Towards Life</span></a>
-    <a href="home-page.html">الرئيسية</a>
-    <a href="team-committees.html">لجان الفريق</a>
-    <a href="site.html">الخصومات</a>
-    <a href="login.html">تسجيل الدخول</a>
-    <a href="register.html">إنشاء حساب</a>
-    <a href="admin.html">الإدارة</a>
+    <a href="home-page.html" class="nav-brand"><span class="brand-mark"><i class="fa-solid fa-heart-pulse"></i></span><span class="brand-sub">Doctors Towards Life</span></a>
+    <a href="home-page.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+    <a href="team-committees.html"><i class="fa-solid fa-users"></i> لجان الفريق</a>
+    <a href="site.html"><i class="fa-solid fa-tags"></i> الخصومات</a>
+    <a href="login.html"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول</a>
+    <a href="register.html"><i class="fa-solid fa-user-plus"></i> إنشاء حساب</a>
+    <a href="admin.html"><i class="fa-solid fa-shield-halved"></i> الإدارة</a>
+    <button type="button" id="theme-toggle-btn" class="theme-toggle-circle" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر">
+        <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
+    </button>
 </nav>
 
 <main>
@@ -28,7 +32,7 @@
 <section class="hero">
     <h1>DTL</h1>
     <h2>Doctors Towards Life</h2>
-    <div class="slogan">قادرين نغير</div>
+    <div class="slogan"><i class="fa-solid fa-heart-pulse"></i> قادرين نغير</div>
 <div class="hero-actions">
   <a
     class="btn-primary"
@@ -36,7 +40,7 @@
     target="_blank"
     rel="noopener noreferrer"
   >
-    للإنضمام إلى فرع كوم حمادة
+    <i class="fa-solid fa-user-plus"></i> للإنضمام إلى فرع كوم حمادة
   </a>
   <a
     class="btn-primary"
@@ -44,7 +48,7 @@
     target="_blank"
     rel="noopener noreferrer"
   >
-    للإنضمام إلى فرع دمنهور
+    <i class="fa-solid fa-user-plus"></i> للإنضمام إلى فرع دمنهور
   </a>
 </div>
 
@@ -65,6 +69,7 @@
     <div class="card-grid">
 
         <div class="card">
+            <div class="card-icon"><i class="fa-solid fa-eye"></i></div>
             <h3>الرؤية</h3>
             <p>
                 إعداد جيل من الأطباء متميزين علميًا وبحثيًا ومهاريًا وأخلاقيًا،
@@ -73,6 +78,7 @@
         </div>
 
         <div class="card">
+            <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div>
             <h3>الرسالة</h3>
             <p>
                 أطباء متميزين — مجتمع واعٍ بلا أمراض.
@@ -89,11 +95,13 @@
     <div class="branches-grid" id="branches">
 
         <div class="branch-card">
+            <i class="fa-solid fa-hospital branch-icon"></i>
             كوم حمادة
             <small>الفرع الرئيسي</small>
         </div>
 
         <div class="branch-card">
+            <i class="fa-solid fa-stethoscope branch-icon"></i>
             دمنهور
         </div>
 
@@ -126,7 +134,7 @@
     <div class="donation-card">
         <img src="donation.jpeg" alt="Donation">
         <div class="donation-overlay">
-            <span>ساهم في دعم رسالتنا</span>
+            <span><i class="fa-solid fa-hand-holding-heart"></i> ساهم في دعم رسالتنا</span>
         </div>
     </div>
 </section>
@@ -135,12 +143,12 @@
     <div class="section-title">منصاتنا</div>
 
     <div class="social-links">
-        <a href="https://www.facebook.com/share/1AT1P3gidy/" target="_blank">Facebook</a>
-        <a href="https://www.instagram.com/doctors_dtl" target="_blank">Instagram</a>
-        <a href="https://x.com/doctors00" target="_blank">X</a>
-        <a href="https://youtube.com/@doctorstowardslife" target="_blank">YouTube</a>
-        <a href="https://www.linkedin.com/in/doctors-towards-life-b74010374" target="_blank">LinkedIn</a>
-        <a href="https://www.tiktok.com/@doctorstowardslife" target="_blank">TikTok</a>
+        <a href="https://www.facebook.com/share/1AT1P3gidy/" target="_blank"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+        <a href="https://www.instagram.com/doctors_dtl" target="_blank"><i class="fa-brands fa-instagram"></i> Instagram</a>
+        <a href="https://x.com/doctors00" target="_blank"><i class="fa-brands fa-x-twitter"></i> X</a>
+        <a href="https://youtube.com/@doctorstowardslife" target="_blank"><i class="fa-brands fa-youtube"></i> YouTube</a>
+        <a href="https://www.linkedin.com/in/doctors-towards-life-b74010374" target="_blank"><i class="fa-brands fa-linkedin-in"></i> LinkedIn</a>
+        <a href="https://www.tiktok.com/@doctorstowardslife" target="_blank"><i class="fa-brands fa-tiktok"></i> TikTok</a>
     </div>
 </section>
 

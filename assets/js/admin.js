@@ -6,6 +6,13 @@ import { escapeHtml } from './lib/escape.js';
 
 const notice = document.getElementById('notice');
 const tabBar = document.getElementById('tab-bar');
+const layout = document.querySelector('.admin-layout');
+
+// The sidebar only makes sense once the user is a verified Super Admin.
+const setSidebar = (visible) => {
+  document.getElementById('admin-sidebar').hidden = !visible;
+  layout?.classList.toggle('admin-layout-single', !visible);
+};
 const loaded = new Set();
 let profile = null;
 
@@ -61,6 +68,7 @@ document.getElementById('tab-bar').addEventListener('click', (event) => {
 // The Super Admin entry box: login / create account when there is no session.
 function renderAuthBox() {
   tabBar.hidden = true;
+  setSidebar(false);
   document.getElementById('tab-overview').innerHTML = `
     <div class="panel admin-auth-box">
       <h3 class="auth-title">الإدارة العليا</h3>
@@ -74,6 +82,7 @@ function renderAuthBox() {
 
 function renderNoAccess(p) {
   tabBar.hidden = true;
+  setSidebar(false);
   document.getElementById('tab-overview').innerHTML = `
     <div class="panel admin-auth-box">
       <h3>${escapeHtml(p.full_name)}</h3>
@@ -106,6 +115,7 @@ async function boot() {
     return;
   }
   tabBar.hidden = false;
+  setSidebar(true);
   document.getElementById('admin-who').textContent = profile.full_name;
   document.getElementById('tab-bar').hidden = false;
   const hash = window.location.hash.slice(1);

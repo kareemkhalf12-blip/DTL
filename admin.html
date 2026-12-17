@@ -5,42 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DTL — الإدارة العليا</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>try{if(localStorage.getItem('DTL_THEME')==='light')document.documentElement.setAttribute('data-theme','light');}catch{}</script>
 </head>
 <body>
 
 <nav class="site-nav">
-    <a href="home-page.html" class="nav-brand"><span class="brand-mark">DTL</span><span class="brand-sub">Doctors Towards Life</span></a>
-    <a href="home-page.html">الرئيسية</a>
-    <a href="team-committees.html">لجان الفريق</a>
-    <a href="site.html">الخصومات</a>
-    <a href="dashboard.html">لوحة التحكم</a>
-    <button id="logout-btn" class="nav-button" type="button">تسجيل الخروج</button>
+    <a href="home-page.html" class="nav-brand"><span class="brand-mark"><i class="fa-solid fa-heart-pulse"></i></span><span class="brand-sub">Doctors Towards Life</span></a>
+    <a href="home-page.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+    <a href="team-committees.html"><i class="fa-solid fa-users"></i> لجان الفريق</a>
+    <a href="site.html"><i class="fa-solid fa-tags"></i> الخصومات</a>
+    <a href="dashboard.html"><i class="fa-solid fa-gauge"></i> لوحة التحكم</a>
+    <button id="logout-btn" class="nav-button" type="button"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+    <button type="button" id="theme-toggle-btn" class="theme-toggle-circle" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر">
+        <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
+    </button>
 </nav>
 
 <main>
 
 <section class="section">
     <div class="section-title">الإدارة العليا</div>
-    <p id="admin-who" class="section-sub"></p>
-
-    <div class="tab-bar" id="tab-bar" hidden>
-        <button type="button" class="tab-btn active" data-tab="overview">نظرة عامة</button>
-        <button type="button" class="tab-btn" data-tab="projects">المشاريع</button>
-        <button type="button" class="tab-btn" data-tab="feedback">الآراء والشكاوى</button>
-        <button type="button" class="tab-btn" data-tab="titles">الأقسام والمسميات</button>
-        <button type="button" class="tab-btn" data-tab="members">الأعضاء</button>
-        <button type="button" class="tab-btn" data-tab="board">مجلس الإدارة السنوي</button>
-    </div>
 
     <div class="notice" id="notice" hidden></div>
 
-    <div class="tab-panel" id="tab-overview"></div>
-    <div class="tab-panel" id="tab-projects" hidden></div>
-    <div class="tab-panel" id="tab-feedback" hidden></div>
-    <div class="tab-panel" id="tab-titles" hidden></div>
-    <div class="tab-panel" id="tab-members" hidden></div>
-    <div class="tab-panel" id="tab-board" hidden></div>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="admin-who" id="admin-who"></div>
+            <nav class="admin-menu" id="tab-bar" hidden>
+                <button type="button" class="tab-btn active" data-tab="overview"><i class="fa-solid fa-chart-simple"></i> نظرة عامة</button>
+                <button type="button" class="tab-btn" data-tab="projects"><i class="fa-solid fa-folder-open"></i> المشاريع</button>
+                <button type="button" class="tab-btn" data-tab="feedback"><i class="fa-solid fa-comments"></i> الآراء والشكاوى</button>
+                <button type="button" class="tab-btn" data-tab="titles"><i class="fa-solid fa-tags"></i> الأقسام والمسميات</button>
+                <button type="button" class="tab-btn" data-tab="members"><i class="fa-solid fa-users"></i> الأعضاء</button>
+                <button type="button" class="tab-btn" data-tab="board"><i class="fa-solid fa-building-columns"></i> مجلس الإدارة السنوي</button>
+            </nav>
+        </aside>
+
+        <div class="admin-content">
+            <div class="tab-panel" id="tab-overview"></div>
+            <div class="tab-panel" id="tab-projects" hidden></div>
+            <div class="tab-panel" id="tab-feedback" hidden></div>
+            <div class="tab-panel" id="tab-titles" hidden></div>
+            <div class="tab-panel" id="tab-members" hidden></div>
+            <div class="tab-panel" id="tab-board" hidden></div>
+        </div>
+    </div>
 </section>
 
 </main>
