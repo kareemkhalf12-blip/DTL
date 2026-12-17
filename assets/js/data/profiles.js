@@ -66,3 +66,27 @@ export async function listAllProfiles() {
   if (error) throw error;
   return data;
 }
+
+// Directory rows with titles + membership (Super Admin only - enforced by RLS).
+export async function listAllProfilesWithTitles() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, role, status, membership_status, branches(name), committees(code), member_titles(titles(name))')
+    .order('full_name');
+  if (error) throw error;
+  return data;
+}
+
+export async function setMembershipStatus(id, membershipStatus) {
+  const { error } = await supabase.from('profiles').update({ membership_status: membershipStatus }).eq('id', id);
+  if (error) throw error;
+}
+
+// Replaces the member's titles with exactly titleIds (Super Admin only - enforced by RLS).
+export async function setMemberTitles(profileId, titleIds) {
+  const { error: deleteError } = await supabase.from('member_titles').delete().eq('profile_id', profileId);
+  if (deleteError) throw deleteError;
+  if (!titleIds.length) return;
+  const { error } = await supabase.from('member_titles').insert(titleIds.map((titleId) => ({ profile_id: profileId, title_id: titleId })));
+  if (error) throw error;
+}

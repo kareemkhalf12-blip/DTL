@@ -58,6 +58,40 @@ export function renderProfileCard(profile) {
     + `<span class="badge ${escapeHtml(profile.status)}">${escapeHtml(STATUS_LABELS[profile.status] ?? profile.status)}</span>`;
 }
 
+export function renderKpiCards(stats) {
+  const items = [
+    ['إجمالي الأعضاء', stats.members],
+    ['إجمالي البروجيكتات أو القوافل', stats.projects],
+    ['إجمالي الإنجازات', stats.achievements],
+    ['المتطوعين النشطين', stats.volunteers]
+  ];
+  return items
+    .map(([label, value]) => `<div class="kpi"><span class="kpi-value">${escapeHtml(value ?? 0)}</span><span class="kpi-label">${label}</span></div>`)
+    .join('');
+}
+
+export function renderProjectCard(project) {
+  const media = project.project_media ?? [];
+  const cover = media.find((m) => m.kind === 'image');
+  const members = project.project_members ?? [];
+  return `<div class="card project-card" data-id="${escapeHtml(project.id)}">
+    ${cover ? `<img class="card-img" src="${escapeHtml(cover.url)}" alt="${escapeHtml(project.title)}" loading="lazy">` : ''}
+    <h3>${escapeHtml(project.title)}</h3>
+    ${project.description ? `<p>${escapeHtml(project.description)}</p>` : ''}
+    <span class="card-meta">${escapeHtml(media.length)} وسائط · ${escapeHtml(members.length)} عضو</span>
+  </div>`;
+}
+
+export function renderFeedbackItem(item) {
+  return `<div class="feedback-item">
+    <div class="feedback-head">
+      <strong>${escapeHtml(item.profiles?.full_name ?? 'عضو')}</strong>
+      <span class="muted">${escapeHtml(item.created_at ? new Date(item.created_at).toLocaleDateString('ar-EG') : '')}</span>
+    </div>
+    <p>${escapeHtml(item.message)}</p>
+  </div>`;
+}
+
 export function renderCommitteeCard({ branchSlug, code, kind }) {
   const label = kind === 'pharmacy' ? 'فريق الصيدلة' : code;
   const href = `committee.html?branch=${encodeURIComponent(branchSlug)}&amp;committee=${encodeURIComponent(code)}`;

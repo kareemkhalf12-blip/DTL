@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard, renderProfileCard } from '../assets/js/lib/render.js';
+import {
+  renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard,
+  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem
+} from '../assets/js/lib/render.js';
 
 test('renders title, category and description', () => {
   const html = renderActivityCard({ title: 'قافلة طبية', category: 'قوافل', description: 'وصف', image_url: 'https://x/y.jpg', branches: { name: 'دمنهور' } });
@@ -38,6 +41,24 @@ test('profile card escapes user values', () => {
   assert.ok(!html.includes('<b>فرع</b>'));
   assert.match(html, /&lt;img/);
   assert.match(html, /HR/);
+});
+
+test('kpi cards escape and show counts', () => {
+  const html = renderKpiCards({ members: 10, projects: 3, achievements: 7, volunteers: 5 });
+  assert.match(html, /إجمالي الأعضاء/);
+  assert.match(html, /10/);
+  assert.match(html, /المتطوعين النشطين/);
+});
+
+test('project card escapes title', () => {
+  const html = renderProjectCard({ id: 'p1', title: '<b>مشروع</b>', description: null, project_media: [], project_members: [] });
+  assert.ok(!html.includes('<b>مشروع</b>'));
+});
+
+test('feedback item escapes message and name', () => {
+  const html = renderFeedbackItem({ message: '<script>x</script>', created_at: '2026-01-01', profiles: { full_name: '<i>اسم</i>' } });
+  assert.ok(!html.includes('<script>'));
+  assert.ok(!html.includes('<i>اسم</i>'));
 });
 
 test('escapes user content (XSS)', () => {
