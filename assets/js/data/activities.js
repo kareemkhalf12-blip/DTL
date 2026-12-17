@@ -20,3 +20,29 @@ export async function listActivitiesByBranch(branchId) {
   if (error) throw error;
   return data;
 }
+
+export async function createActivity({ branchId, title, description, category, imageUrl }) {
+  const { error } = await supabase.from('activities').insert({
+    branch_id: branchId,
+    title,
+    description: description || null,
+    category,
+    image_url: imageUrl || null
+  });
+  if (error) throw error;
+}
+
+export async function updateActivity(id, { title, description, category, imageUrl }) {
+  const { error } = await supabase.from('activities').update({
+    title,
+    description: description || null,
+    category,
+    image_url: imageUrl || null
+  }).eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteActivity(id) {
+  const { error } = await supabase.from('activities').delete().eq('id', id);
+  if (error) throw error;
+}

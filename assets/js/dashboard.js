@@ -3,8 +3,9 @@ import {
   getOwnProfile, signOut, listPendingMembers, setProfileStatus,
   listPendingSupervisors, listAllProfiles
 } from './data/profiles.js';
-import { isApproved, canApproveMembers, canApproveSupervisors } from './lib/permissions.js';
+import { isApproved, canApproveMembers, canApproveSupervisors, canManageActivities } from './lib/permissions.js';
 import { escapeHtml } from './lib/escape.js';
+import { renderActivitiesAdmin } from './activities-admin.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
@@ -214,6 +215,7 @@ async function boot() {
   document.getElementById('panels').hidden = false;
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
   if (canApproveSupervisors(profile)) renderSuperAdminPanel();
+  if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
 }
 
 boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));
