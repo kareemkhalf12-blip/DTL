@@ -6,7 +6,7 @@ export async function getOwnProfile() {
   if (!user) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, role, status, branch_id, committee_id, branches(name, slug), committees(code)')
+    .select('id, full_name, phone, role, status, membership_status, avatar_url, branch_id, committee_id, branches(name, slug), committees(code)')
     .eq('id', user.id)
     .single();
   if (error) throw error;
@@ -20,6 +20,16 @@ export async function getOwnProfile() {
 
 export async function signOut() {
   await supabase.auth.signOut();
+}
+
+// Members edit only basic personal fields - role/status/committee are HR-controlled.
+export async function updateOwnProfile({ phone, avatarUrl }) {
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data, error } = await supabase.from('profiles')
+    .update({ phone, avatar_url: avatarUrl })
+    .eq('id', user.id).select('id');
+  if (error) throw error;
+  ensureAffected(data);
 }
 
 // Pending members of one branch (HR supervisors only - enforced by RLS).

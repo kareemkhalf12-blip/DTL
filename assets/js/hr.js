@@ -22,7 +22,10 @@ const LOADERS = {
   courses: async () => (await import('./hr/courses.js')).renderCourses(),
   feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin(),
   files: async () => (await import('./hr/files.js')).renderHrFiles(profile),
-  codes: async () => (await import('./hr/codes.js')).renderCodes()
+  codes: async () => (await import('./hr/codes.js')).renderCodes(),
+  'member-documents': async () => (await import('./hr/member-documents.js')).renderMemberDocuments(),
+  'member-notes': async () => (await import('./hr/member-notes.js')).renderMemberNotes(),
+  messages: async () => (await import('./messages-view.js')).renderMessages('tab-messages')
 };
 
 async function switchTab(name) {

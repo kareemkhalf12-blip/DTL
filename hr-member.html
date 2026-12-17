@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTL — منطقة عضو HR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>try{if(localStorage.getItem('DTL_THEME')==='light')document.documentElement.setAttribute('data-theme','light');}catch{}</script>
+</head>
+<body>
+
+<nav class="site-nav">
+    <a href="home-page.html" class="nav-brand"><span class="brand-mark"><i class="fa-solid fa-heart-pulse"></i></span><span class="brand-sub">Doctors Towards Life</span></a>
+    <a href="home-page.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+    <a href="team-committees.html"><i class="fa-solid fa-users"></i> لجان الفريق</a>
+    <a href="site.html"><i class="fa-solid fa-tags"></i> الخصومات</a>
+    <button id="logout-btn" class="nav-button" type="button"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+    <button type="button" id="theme-toggle-btn" class="theme-toggle-circle" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر">
+        <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
+    </button>
+</nav>
+
+<main>
+<section class="section">
+    <div class="section-title">منطقة عضو HR</div>
+    <div class="notice" id="notice" hidden></div>
+
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="admin-who" id="member-who"></div>
+            <nav class="admin-menu" id="tab-bar" hidden>
+                <button type="button" class="tab-btn active" data-tab="overview"><i class="fa-solid fa-house"></i> الرئيسية</button>
+                <button type="button" class="tab-btn" data-tab="projects"><i class="fa-solid fa-truck-medical"></i> مشاريعي</button>
+                <button type="button" class="tab-btn" data-tab="profile"><i class="fa-solid fa-id-card"></i> ملفي الشخصي</button>
+                <button type="button" class="tab-btn" data-tab="documents"><i class="fa-solid fa-folder-open"></i> مستنداتي</button>
+                <button type="button" class="tab-btn" data-tab="notes"><i class="fa-solid fa-comment-dots"></i> ملاحظاتي وآرائي</button>
+                <button type="button" class="tab-btn" data-tab="messages"><i class="fa-solid fa-comments"></i> الرسائل</button>
+            </nav>
+        </aside>
+
+        <div class="admin-content">
+            <div class="tab-panel" id="tab-overview"></div>
+            <div class="tab-panel" id="tab-projects" hidden></div>
+            <div class="tab-panel" id="tab-profile" hidden></div>
+            <div class="tab-panel" id="tab-documents" hidden></div>
+            <div class="tab-panel" id="tab-notes" hidden></div>
+            <div class="tab-panel" id="tab-messages" hidden></div>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer>© DTL — Doctors Towards Life | Volunteering Energy for Better Health</footer>
+
+<script type="module" src="assets/js/hr-member.js"></script>
+<script type="module" src="assets/js/nav.js"></script>
+</body>
+</html>

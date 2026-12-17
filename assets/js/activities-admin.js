@@ -4,6 +4,8 @@ import {
   addActivityMedia, removeActivityMedia
 } from './data/activities.js';
 import { uploadMedia } from './data/storage.js';
+import { listConvoyAssignments, addConvoyMember, updateConvoyRole, removeConvoyMember } from './data/activity-members.js';
+import { listAllProfilesWithTitles } from './data/profiles.js';
 import { escapeHtml } from './lib/escape.js';
 import { labelFileInputs } from './lib/file-input.js';
 
@@ -49,7 +51,8 @@ export async function renderActivitiesAdmin(profile, containerId = 'activities-a
       </table>
     </div>
     <p id="activities-admin-empty" class="muted" hidden>لا توجد أنشطة</p>
-    <div id="activity-media-box" class="panel media-manager" hidden></div>`;
+    <div id="activity-media-box" class="panel media-manager" hidden></div>
+    <div id="activity-members-box" class="panel media-manager" hidden></div>`;
 
   labelFileInputs(panel);
 
@@ -87,6 +90,7 @@ export async function renderActivitiesAdmin(profile, containerId = 'activities-a
           <td>${escapeHtml(activity.branches?.name ?? '—')}</td>
           <td>
             <button class="btn-small btn-approve" data-media="${escapeHtml(activity.id)}">وسائط</button>
+            <button class="btn-small btn-edit" data-members="${escapeHtml(activity.id)}">الأعضاء</button>
             <button class="btn-small btn-edit" data-id="${escapeHtml(activity.id)}">تعديل</button>
             <button class="btn-small btn-delete" data-id="${escapeHtml(activity.id)}">حذف</button>
           </td>`;
@@ -200,7 +204,72 @@ export async function renderActivitiesAdmin(profile, containerId = 'activities-a
     }
   });
 
+  const membersBox = document.getElementById('activity-members-box');
+  let allProfiles = null;
+
+  async function renderMembersBox(activity) {
+    if (!activity) return;
+    membersBox.hidden = false;
+    if (!allProfiles) allProfiles = await listAllProfilesWithTitles().catch(() => []);
+    const assignments = await listConvoyAssignments(activity.id).catch(() => []);
+    const assigned = new Set(assignments.map((a) => a.profile_id));
+    membersBox.innerHTML = `
+      <h4>أعضاء القافلة: ${escapeHtml(activity.title)}</h4>
+      ${assignments.map((a) => `
+        <div class="member-role-row" data-profile="${escapeHtml(a.profile_id)}">
+          <strong>${escapeHtml(a.profiles?.full_name ?? '')}</strong>
+          <input class="role-input" value="${escapeHtml(a.role_title ?? '')}" placeholder="الدور">
+          <button type="button" class="btn-small btn-approve convoy-role-save">حفظ</button>
+          <button type="button" class="btn-small btn-delete convoy-role-remove">حذف</button>
+        </div>`).join('') || '<p class="muted">لا يوجد أعضاء بعد</p>'}
+      <form id="convoy-member-form" class="admin-form">
+        <label>العضو
+          <select name="profileId">
+            ${allProfiles.filter((p) => !assigned.has(p.id)).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.full_name)}</option>`).join('')}
+          </select>
+        </label>
+        <label>الدور <input name="roleTitle" placeholder="منظم / قائد..."></label>
+        <button class="btn-small btn-approve" type="submit">إضافة عضو</button>
+      </form>
+      <div id="convoy-members-notice" class="notice" hidden></div>`;
+    membersBox.dataset.activity = activity.id;
+  }
+
+  membersBox.addEventListener('click', async (event) => {
+    const row = event.target.closest('.member-role-row');
+    if (!row) return;
+    try {
+      if (event.target.closest('.convoy-role-save')) {
+        await updateConvoyRole(membersBox.dataset.activity, row.dataset.profile, row.querySelector('.role-input').value);
+      } else if (event.target.closest('.convoy-role-remove')) {
+        await removeConvoyMember(membersBox.dataset.activity, row.dataset.profile);
+      } else {
+        return;
+      }
+      await renderMembersBox(activities.find((a) => a.id === membersBox.dataset.activity));
+    } catch {
+      showNotice('حدث خطأ - تأكد من صلاحياتك');
+    }
+  });
+
+  membersBox.addEventListener('submit', async (event) => {
+    if (!event.target.closest('#convoy-member-form')) return;
+    event.preventDefault();
+    const data = new FormData(event.target);
+    try {
+      await addConvoyMember(membersBox.dataset.activity, String(data.get('profileId') ?? ''), String(data.get('roleTitle') ?? ''));
+      await renderMembersBox(activities.find((a) => a.id === membersBox.dataset.activity));
+    } catch {
+      showNotice('حدث خطأ - تأكد من صلاحياتك');
+    }
+  });
+
   rowsBody.addEventListener('click', async (event) => {
+    const membersButton = event.target.closest('button[data-members]');
+    if (membersButton) {
+      await renderMembersBox(activities.find((a) => a.id === membersButton.dataset.members));
+      return;
+    }
     const mediaButton = event.target.closest('button[data-media]');
     if (mediaButton) {
       renderMediaBox(activities.find((a) => a.id === mediaButton.dataset.media));

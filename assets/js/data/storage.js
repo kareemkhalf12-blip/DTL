@@ -16,6 +16,18 @@ export async function uploadFile(file, path) {
   return path;
 }
 
+// Private objects (e.g. member-files/) are served through expiring signed URLs.
+export async function signedUrl(path, seconds = 3600) {
+  const { data, error } = await supabase.storage.from('media').createSignedUrl(path, seconds);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+export async function openFileHref(url) {
+  if (/^https?:/i.test(url)) return url;
+  return signedUrl(url);
+}
+
 // Uploads to the `media` bucket (public read, Super Admin write - see the storage migration).
 export async function uploadMedia(file, path) {
   const key = safeStoragePath(path) || `uploads/${Date.now()}`;
