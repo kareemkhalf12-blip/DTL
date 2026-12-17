@@ -12,15 +12,14 @@ export async function renderOverview() {
   const panel = document.getElementById('tab-overview');
   panel.innerHTML = '<p class="muted">جارٍ التحميل...</p>';
 
-  const [members, projects, convoyActivities, activities, volunteers] = await Promise.all([
+  const [members, convoyActivities, activities, volunteers] = await Promise.all([
     count('profiles'),
-    count('projects'),
     count('activities', (q) => q.eq('category', 'قوافل')),
     count('activities'),
     count('profiles', (q) => q.eq('status', 'active').in('membership_status', ['active', 'volunteer']))
   ]);
 
-  const stats = { members, projects: projects + convoyActivities, achievements: activities, volunteers };
+  const stats = { members, projects: convoyActivities, achievements: activities, volunteers };
 
   panel.innerHTML = `
     <h3 class="panel-title">نظرة عامة</h3>

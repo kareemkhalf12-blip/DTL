@@ -32,11 +32,12 @@ test('supervisors cannot manage titles either', async () => {
 });
 
 test('project update and delete are super admin only', async () => {
-  const { db, superAdmin, hrA } = await setup();
+  // (HR supervisors also manage projects - that policy is covered in hr.test.mjs)
+  const { db, superAdmin, memberA } = await setup();
   await actAs(db, superAdmin);
   const p = await db.query(`insert into projects (title) values ('مشروع') returning id`);
   const projectId = p.rows[0].id;
-  await actAs(db, hrA);
+  await actAs(db, memberA);
   assert.equal((await db.query(`update projects set title='hack' where id=$1 returning id`, [projectId])).rows.length, 0);
   assert.equal((await db.query(`delete from projects where id=$1 returning id`, [projectId])).rows.length, 0);
   await actAs(db, superAdmin);
@@ -64,7 +65,7 @@ test('membership_status can only be changed by super admin', async () => {
   assert.equal(res.rows.length, 1);
 });
 
-test('feedback: members insert their own only; HR reads own branch; others nothing', async () => {
+test('feedback: members insert their own only; HR reads every branch; others nothing', async () => {
   const { db, hrA, hrB, prA, memberA } = await setup();
   await actAsAnon(db);
   await assert.rejects(db.query(`insert into feedback (message) values ('anon')`), /permission denied|row-level security/);
@@ -79,7 +80,7 @@ test('feedback: members insert their own only; HR reads own branch; others nothi
   await actAs(db, hrA);
   assert.equal((await db.query('select id from feedback')).rows.length, 1);
   await actAs(db, hrB);
-  assert.equal((await db.query('select id from feedback')).rows.length, 0);
+  assert.equal((await db.query('select id from feedback')).rows.length, 1, 'HR reads every branch');
 });
 
 test('set_member_titles rpc replaces titles atomically and is super admin only', async () => {
@@ -112,8 +113,9 @@ test('activity media follows the activity branch', async () => {
 });
 
 test('projects, media and member roles are super admin only', async () => {
-  const { db, superAdmin, hrA } = await setup();
-  await actAs(db, hrA);
+  // (HR supervisors also manage projects - that policy is covered in hr.test.mjs)
+  const { db, superAdmin, hrA, memberA } = await setup();
+  await actAs(db, memberA);
   await assert.rejects(db.query(`insert into projects (title) values ('مشروع')`), /permission denied|row-level security/);
   await actAs(db, superAdmin);
   const p = await db.query(`insert into projects (title) values ('مشروع') returning id`);

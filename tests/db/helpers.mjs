@@ -47,11 +47,25 @@ export async function actAsAnon(db) {
   await db.query(`select set_config('request.jwt.claim.sub', '', false)`);
 }
 
-// Insert an auth user; the DB trigger should create the profile
-export async function signupUser(db, { fullName = 'مستخدم', requestedRole = 'member', branchId, committeeId, phone = '01000000000' } = {}) {
+// Create an invite code directly (test fixture).
+export async function createCode(db, committeeId, { targetRole = 'supervisor', code = `CODE-${Math.random().toString(36).slice(2, 8)}`, maxUses = 100, expiresAt = null } = {}) {
+  const { rows } = await db.query(
+    `insert into invite_codes (committee_id, target_role, code, max_uses, expires_at) values ($1,$2,$3,$4,$5) returning code`,
+    [committeeId, targetRole, code, maxUses, expiresAt]
+  );
+  return rows[0].code;
+}
+
+// Insert an auth user; the DB trigger should create the profile.
+// Supervisors need an invite code - one is provided automatically unless the test passes its own.
+export async function signupUser(db, { fullName = 'مستخدم', requestedRole = 'member', branchId, committeeId, phone = '01000000000', code } = {}) {
+  await db.exec('reset role');
+  if (requestedRole === 'supervisor' && !code && committeeId) {
+    code = await createCode(db, committeeId);
+  }
   const { rows } = await db.query(
     `insert into auth.users (raw_user_meta_data) values ($1) returning id`,
-    [JSON.stringify({ full_name: fullName, phone, requested_role: requestedRole, branch_id: branchId, committee_id: committeeId })]
+    [JSON.stringify({ full_name: fullName, phone, requested_role: requestedRole, branch_id: branchId, committee_id: committeeId, invite_code: code })]
   );
   return rows[0].id;
 }
