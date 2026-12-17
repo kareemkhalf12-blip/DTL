@@ -19,6 +19,7 @@ const LOADERS = {
   profile: async () => (await import('./hr-member/profile.js')).renderMyProfile(profile),
   documents: async () => (await import('./hr-member/documents.js')).renderMyDocuments(),
   notes: async () => (await import('./hr-member/notes.js')).renderMyNotes(),
+  courses: async () => (await import('./hr-member/courses.js')).renderMemberCourses(),
   messages: async () => (await import('./messages-view.js')).renderMessages('tab-messages')
 };
 

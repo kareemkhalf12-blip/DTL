@@ -82,10 +82,10 @@ test('HR freezes and deletes members of its own branch only', async () => {
   assert.equal((await db.query(`delete from profiles where id=$1 returning id`, [memberA])).rows.length, 1);
 });
 
-test('courses are readable by everyone but written only by HR', async () => {
-  const { db, hrA, memberA } = await setup();
+test('courses are readable by branch members but written only by HR', async () => {
+  const { db, b, hrA, memberA } = await setup();
   await actAs(db, hrA);
-  await db.query(`insert into courses (title) values ('كورس')`);
+  await db.query(`insert into courses (title, branch_id, published) values ('كورس', $1, true)`, [b.komhamada]);
   await actAs(db, memberA);
   assert.equal((await db.query('select id from courses')).rows.length, 1);
   await assert.rejects(db.query(`insert into courses (title) values ('x')`), /row-level security/);
