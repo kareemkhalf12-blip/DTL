@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTestDb } from './helpers.mjs';
 
+test('admin management tables exist', async () => {
+  const db = await createTestDb();
+  for (const t of ['titles', 'member_titles', 'projects', 'project_media', 'project_members', 'feedback']) {
+    const { rows } = await db.query(`select to_regclass($1) as t`, [`public.${t}`]);
+    assert.ok(rows[0].t, t);
+  }
+  const { rows } = await db.query(`select column_name from information_schema.columns
+    where table_name = 'profiles' and column_name = 'membership_status'`);
+  assert.equal(rows.length, 1);
+  const board = await db.query(`select column_name from information_schema.columns where table_name='board_members' and column_name='year'`);
+  assert.equal(board.rows.length, 1);
+});
+
 test('seed has both branches and 8 committees per branch', async () => {
   const db = await createTestDb();
   const branches = (await db.query('select name, slug, is_main from branches order by slug')).rows;
