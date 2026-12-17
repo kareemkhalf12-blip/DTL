@@ -19,14 +19,6 @@ export async function createCode({ committeeId, targetRole, code, maxUses, expir
   if (error) throw error;
 }
 
-export async function updateCode(id, { maxUses, expiresAt }) {
-  const { data, error } = await supabase.from('invite_codes')
-    .update({ max_uses: Number(maxUses) || 1, expires_at: expiresAt || null })
-    .eq('id', id).select('id');
-  if (error) throw error;
-  ensureAffected(data);
-}
-
 export async function deleteCode(id) {
   const { data, error } = await supabase.from('invite_codes').delete().eq('id', id).select('id');
   if (error) throw error;

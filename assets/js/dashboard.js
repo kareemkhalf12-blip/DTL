@@ -27,6 +27,10 @@ function renderProfile(profile) {
 }
 
 function renderPending(profile) {
+  if (profile.status === 'suspended') {
+    pendingBox.innerHTML = '<div class="pending-box">حسابك موقوف. تواصل مع إدارة الفريق لو عندك استفسار.</div>';
+    return;
+  }
   pendingBox.innerHTML = profile.status === 'rejected'
     ? '<div class="pending-box">تم رفض طلبك. تواصل مع إدارة الفريق لو عندك استفسار.</div>'
     : '<div class="pending-box">حسابك قيد المراجعة. سيتم تفعيله بعد الموافقة.</div>';

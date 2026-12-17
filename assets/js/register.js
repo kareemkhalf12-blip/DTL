@@ -14,6 +14,7 @@ let committees = [];
 function syncRoleFields() {
   const isSupervisor = form.querySelector('input[name="role"]:checked').value === 'supervisor';
   codeField.hidden = !isSupervisor;
+  codeField.querySelector('input').disabled = !isSupervisor;
   branchField.hidden = isSupervisor;
   committeeField.hidden = isSupervisor;
   branchSelect.disabled = isSupervisor;
@@ -100,13 +101,14 @@ form.addEventListener('submit', async (event) => {
   }
 
   if (error) {
-    showNotice('حدث خطأ أثناء إنشاء الحساب - حاول مرة أخرى', 'error');
+    showNotice(error.message ? `تعذر إنشاء الحساب: ${error.message}` : 'حدث خطأ أثناء إنشاء الحساب - حاول مرة أخرى', 'error');
     return;
   }
 
   form.reset();
   committeeSelect.length = 1;
   committees = [];
+  syncRoleFields();
   showNotice(
     values.role === 'supervisor'
       ? 'تم إنشاء الحساب - الكود صحيح وحسابك اتفعّل'

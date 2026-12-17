@@ -73,6 +73,7 @@ export async function listBranchMembers(branchId) {
   const { data, error } = await supabase.from('profiles')
     .select('id, full_name, phone, role, status, membership_status, branches(name), committees(code)')
     .eq('branch_id', branchId)
+    .eq('role', 'member')
     .order('full_name');
   if (error) throw error;
   return data;

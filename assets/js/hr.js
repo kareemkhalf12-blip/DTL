@@ -2,6 +2,7 @@ import { supabase, isConfigured } from './supabase-client.js';
 import { getOwnProfile, signOut } from './data/profiles.js';
 import { isHrSupervisor } from './lib/permissions.js';
 import { renderHrOverview } from './hr/overview.js';
+import { log } from './lib/logger.js';
 
 const notice = document.getElementById('notice');
 const tabBar = document.getElementById('tab-bar');
@@ -77,4 +78,7 @@ async function boot() {
   await switchTab(Object.hasOwn(LOADERS, hash) ? hash : 'overview');
 }
 
-boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));
+boot().catch(() => {
+  log('error', 'hr page failed to load');
+  showNotice('حدث خطأ أثناء تحميل الصفحة');
+});

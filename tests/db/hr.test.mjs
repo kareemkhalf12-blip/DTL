@@ -107,6 +107,32 @@ test('HR files: HR members upload, HR supervisors and super admin read', async (
   assert.equal((await db.query('select id from hr_files')).rows.length, 1);
 });
 
+test('HR files are readable only by the own-branch HR supervisor', async () => {
+  const { db, hrA, hrB, hrMember } = await setup();
+  await actAs(db, hrMember);
+  await db.query(`insert into hr_files (title, file_type, url) values ('f','pdf','hr-files/x.pdf')`);
+  await actAs(db, hrA);
+  assert.equal((await db.query('select id from hr_files')).rows.length, 1);
+  await actAs(db, hrB);
+  assert.equal((await db.query('select id from hr_files')).rows.length, 0);
+});
+
+test('plain members cannot manage invite codes', async () => {
+  const { db, memberA } = await setup();
+  await actAs(db, memberA);
+  await assert.rejects(
+    db.query(`insert into invite_codes (committee_id, target_role, code) values ((select id from committees limit 1), 'member', 'X1')`),
+    /permission denied|row-level security/
+  );
+});
+
+test('suspended members cannot submit feedback', async () => {
+  const { db, memberA } = await setup();
+  await db.exec(`update profiles set status='suspended' where id='${memberA}'`);
+  await actAs(db, memberA);
+  await assert.rejects(db.query(`insert into feedback (message) values ('x')`), /row-level security/);
+});
+
 test('activity sheet: HR writes own branch, member reads own', async () => {
   const { db, hrA, memberA, memberB } = await setup();
   await actAs(db, hrA);

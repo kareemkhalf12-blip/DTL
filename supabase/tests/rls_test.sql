@@ -2,13 +2,18 @@
 --
 -- Prerequisites:
 --   1. Migrations 202612170001_schema.sql and 202612170002_rls.sql applied, seed.sql run.
---   2. These test accounts registered through register.html (all with distinct full names):
+--   2. These test accounts registered through register.html (all with distinct full names).
+--      Supervisor accounts now REQUIRE an invite code: create codes first, e.g.
+--        insert into invite_codes (committee_id, target_role, code, max_uses)
+--        select id, 'supervisor', 'TEST-HR-KOM', 10 from committees
+--        where code = 'HR' and branch_id = (select id from branches where slug = 'komhamada');
+--      then register each supervisor with its code:
 --      - 'Test Super'      (Super Admin will be granted below)
 --      - 'HR Kom'          (supervisor - HR - كوم حمادة)
 --      - 'HR Dam'          (supervisor - HR - دمنهور)
 --      - 'PR Kom'          (supervisor - PR - كوم حمادة)
 --      - 'Pharmacy Kom'    (supervisor - فريق الصيدلة - كوم حمادة)
---      - 'Member Kom'      (عضو - PR - كوم حمادة)
+--      - 'Member Kom'      (عضو - PR - كوم حمادة - no code needed)
 --   3. Replace the names below if you used different ones.
 --
 -- The script runs inside a transaction and ROLLBACKs at the end: no data is left behind.

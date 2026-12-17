@@ -3,6 +3,7 @@ import { getOwnProfile } from './data/profiles.js';
 import { isSuperAdmin } from './lib/permissions.js';
 import { renderOverview } from './admin/overview.js';
 import { escapeHtml } from './lib/escape.js';
+import { log } from './lib/logger.js';
 
 const notice = document.getElementById('notice');
 const tabBar = document.getElementById('tab-bar');
@@ -124,4 +125,7 @@ async function boot() {
   await switchTab(Object.hasOwn(LOADERS, hash) ? hash : 'overview');
 }
 
-boot().catch(() => showAdminNotice('حدث خطأ أثناء تحميل الصفحة'));
+boot().catch(() => {
+  log('error', 'admin page failed to load');
+  showAdminNotice('حدث خطأ أثناء تحميل الصفحة');
+});

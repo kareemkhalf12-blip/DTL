@@ -141,7 +141,8 @@ export async function renderHrMembers(profile) {
     button.disabled = true;
     try {
       if (button.dataset.action === 'toggle') {
-        await setProfileStatus(member.id, button.dataset.status);
+        const affected = await setProfileStatus(member.id, button.dataset.status);
+        if (!affected) throw new Error('no rows updated');
         show(button.dataset.status === 'suspended' ? 'تم تجميد العضو' : 'تم تفعيل العضو', 'success');
         await load();
       } else if (button.dataset.action === 'delete') {

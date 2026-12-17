@@ -36,6 +36,7 @@ export async function renderMembers() {
           <option value="pending">قيد المراجعة</option>
           <option value="active">نشط</option>
           <option value="rejected">مرفوض</option>
+          <option value="suspended">موقوف</option>
         </select>
       </label>
     </div>

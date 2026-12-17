@@ -3,7 +3,10 @@ import { listCodes, createCode, deleteCode } from '../data/codes.js';
 import { escapeHtml } from '../lib/escape.js';
 import { committeeLabel } from '../lib/labels.js';
 
-const generateCode = () => `DTL-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+// crypto-strength code (no ambiguous characters)
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const generateCode = () => 'DTL-' + [...crypto.getRandomValues(new Uint8Array(8))]
+  .map((b) => ALPHABET[b % ALPHABET.length]).join('');
 
 export async function renderCodes(containerId = 'tab-codes') {
   const panel = document.getElementById(containerId);
