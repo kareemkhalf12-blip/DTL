@@ -1,5 +1,16 @@
 import { supabase } from '../supabase-client.js';
 
+export async function listCommitteesByBranch(branchId) {
+  const { data, error } = await supabase
+    .from('committees')
+    .select('id, code, kind')
+    .eq('branch_id', branchId)
+    .order('kind')
+    .order('code');
+  if (error) throw error;
+  return data;
+}
+
 export async function getCommitteeBySlug(branchSlug, code) {
   const { data, error } = await supabase
     .from('committees')

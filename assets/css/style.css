@@ -415,6 +415,12 @@ footer {
 .titles-cell select { min-width:160px; min-height:70px; border-radius:10px; font-family:inherit; }
 @media (max-width:700px){ .tab-bar { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; } .tab-btn { white-space:nowrap; } .kpi-grid { grid-template-columns:1fr; } }
 
+/* ---------- QUICK LINKS ---------- */
+.quick-links { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+.quick-links a { color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.12); transition:.25s; }
+.quick-links a:hover { background:linear-gradient(90deg,#ff692d,#db4306); }
+.quick-links .quick-chip { background:rgba(0,255,208,.15); border:1px solid rgba(0,255,208,.4); }
+
 /* ---------- PROJECTS / DIALOG ---------- */
 .row-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 .media-list { margin:10px 0; }
