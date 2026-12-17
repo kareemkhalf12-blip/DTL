@@ -396,6 +396,20 @@ footer {
 .committee-card.pharmacy { background:linear-gradient(90deg,#00ffd0,#00ffa2); color:#003a35; }
 .pharmacy-separate { margin-top:18px; padding-top:18px; border-top:1px dashed rgba(255,255,255,.35); }
 
+/* ---------- ADMIN TABS / KPI ---------- */
+.tab-bar { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 20px; }
+.tab-btn { font-family:inherit; font-size:16px; font-weight:700; padding:10px 18px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+.tab-btn.active { background:linear-gradient(90deg,#ff692d,#db4306); border-color:transparent; }
+.tab-panel { margin-top:10px; }
+.panel-title { font-size:24px; margin:26px 0 14px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; }
+.kpi { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:6px; }
+.kpi-value { font-size:38px; font-weight:800; color:#00ffd0; }
+.kpi-label { font-weight:700; opacity:.9; }
+.feedback-item { background:rgba(255,255,255,.08); border-radius:14px; padding:14px 18px; margin-bottom:12px; }
+.feedback-head { display:flex; justify-content:space-between; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
+@media (max-width:700px){ .tab-bar { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; } .tab-btn { white-space:nowrap; } .kpi-grid { grid-template-columns:1fr; } }
+
 /* ---------- MOBILE POLISH ---------- */
 @media (max-width:700px){
   .section { padding:24px 14px; margin:36px auto; }

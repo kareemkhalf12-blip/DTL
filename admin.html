@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTL — الإدارة العليا</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <a href="home-page.html">الرئيسية</a>
+    <a href="dashboard.html">لوحة التحكم</a>
+    <a href="team-committees.html">لجان الفريق</a>
+    <button id="logout-btn" class="nav-button" type="button">تسجيل الخروج</button>
+</nav>
+
+<section class="section">
+    <div class="section-title">الإدارة العليا</div>
+    <p id="admin-who" class="section-sub"></p>
+
+    <div class="tab-bar" id="tab-bar">
+        <button type="button" class="tab-btn active" data-tab="overview">نظرة عامة</button>
+        <button type="button" class="tab-btn" data-tab="projects">المشاريع</button>
+        <button type="button" class="tab-btn" data-tab="feedback">الآراء والشكاوى</button>
+        <button type="button" class="tab-btn" data-tab="titles">الأقسام والمسميات</button>
+        <button type="button" class="tab-btn" data-tab="members">الأعضاء</button>
+        <button type="button" class="tab-btn" data-tab="board">مجلس الإدارة السنوي</button>
+    </div>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <div class="tab-panel" id="tab-overview"></div>
+    <div class="tab-panel" id="tab-projects" hidden></div>
+    <div class="tab-panel" id="tab-feedback" hidden></div>
+    <div class="tab-panel" id="tab-titles" hidden></div>
+    <div class="tab-panel" id="tab-members" hidden></div>
+    <div class="tab-panel" id="tab-board" hidden></div>
+</section>
+
+<script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>
