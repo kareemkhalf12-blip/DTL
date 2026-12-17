@@ -1,6 +1,7 @@
 import { supabase, isConfigured } from './supabase-client.js';
-import { getOwnProfile, signOut } from './data/profiles.js';
-import { isApproved } from './lib/permissions.js';
+import { getOwnProfile, signOut, listPendingMembers, setMemberStatus } from './data/profiles.js';
+import { isApproved, canApproveMembers } from './lib/permissions.js';
+import { escapeHtml } from './lib/escape.js';
 
 const notice = document.getElementById('notice');
 const profileCard = document.getElementById('profile-card');
@@ -35,6 +36,71 @@ function renderPending(profile) {
     : '<div class="pending-box">حسابك قيد المراجعة. سيتم تفعيله بعد الموافقة.</div>';
 }
 
+// --- HR member approvals -------------------------------------------------
+function renderApprovalsPanel(profile) {
+  const panel = document.getElementById('approvals-panel');
+  panel.hidden = false;
+  panel.innerHTML = `
+    <h3>طلبات الأعضاء - ${escapeHtml(profile.branch_name ?? '')}</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>الاسم</th><th>الهاتف</th><th>التاريخ</th><th>القرار</th></tr></thead>
+        <tbody id="pending-members"></tbody>
+      </table>
+    </div>
+    <p id="approvals-empty" class="muted" hidden>لا توجد طلبات جديدة</p>
+    <div id="approvals-notice" class="notice" hidden></div>`;
+
+  const tbody = document.getElementById('pending-members');
+  const empty = document.getElementById('approvals-empty');
+  const notice = document.getElementById('approvals-notice');
+
+  async function load() {
+    tbody.innerHTML = '';
+    try {
+      const members = await listPendingMembers(profile.branch_id);
+      empty.hidden = members.length > 0;
+      for (const member of members) {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${escapeHtml(member.full_name)}</td>
+          <td>${escapeHtml(member.phone ?? '—')}</td>
+          <td>${escapeHtml(new Date(member.created_at).toLocaleDateString('ar-EG'))}</td>
+          <td>
+            <button class="btn-small btn-approve" data-id="${escapeHtml(member.id)}" data-status="active">موافقة</button>
+            <button class="btn-small btn-reject" data-id="${escapeHtml(member.id)}" data-status="rejected">رفض</button>
+          </td>`;
+        tbody.appendChild(row);
+      }
+    } catch {
+      notice.hidden = false;
+      notice.className = 'notice notice-error';
+      notice.textContent = 'تعذر تحميل الطلبات';
+    }
+  }
+
+  tbody.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-id]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const affected = await setMemberStatus(button.dataset.id, button.dataset.status);
+      if (!affected) {
+        notice.hidden = false;
+        notice.className = 'notice notice-error';
+        notice.textContent = 'حدث خطأ - تأكد من صلاحياتك';
+      }
+      await load();
+    } catch {
+      notice.hidden = false;
+      notice.className = 'notice notice-error';
+      notice.textContent = 'حدث خطأ - تأكد من صلاحياتك';
+    }
+  });
+
+  load();
+}
+
 document.getElementById('logout-btn').addEventListener('click', async () => {
   if (isConfigured()) await signOut();
   window.location.href = 'login.html';
@@ -61,6 +127,7 @@ async function boot() {
     return; // pending/rejected users get no committee content
   }
   document.getElementById('panels').hidden = false;
+  if (canApproveMembers(profile)) renderApprovalsPanel(profile);
 }
 
 boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));

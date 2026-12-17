@@ -20,3 +20,27 @@ export async function getOwnProfile() {
 export async function signOut() {
   await supabase.auth.signOut();
 }
+
+// Pending members of one branch (HR supervisors only - enforced by RLS).
+export async function listPendingMembers(branchId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, created_at')
+    .eq('branch_id', branchId)
+    .eq('role', 'member')
+    .eq('status', 'pending')
+    .order('created_at');
+  if (error) throw error;
+  return data;
+}
+
+// Approve ('active') or reject ('rejected') a member. Returns affected rows.
+export async function setMemberStatus(id, status) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ status })
+    .eq('id', id)
+    .select('id');
+  if (error) throw error;
+  return data?.length ?? 0;
+}
