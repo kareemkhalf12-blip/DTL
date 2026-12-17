@@ -71,7 +71,7 @@ export async function listAllProfiles() {
 export async function listAllProfilesWithTitles() {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, role, status, membership_status, branches(name), committees(code), member_titles(titles(name))')
+    .select('id, full_name, role, status, membership_status, branches(name), committees(code), member_titles(title_id, titles(name))')
     .order('full_name');
   if (error) throw error;
   return data;

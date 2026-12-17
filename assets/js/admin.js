@@ -15,7 +15,8 @@ export const showAdminNotice = (message, kind = 'error') => {
 
 const LOADERS = {
   overview: () => renderOverview(),
-  titles: async () => (await import('./admin/titles.js')).renderTitles()
+  titles: async () => (await import('./admin/titles.js')).renderTitles(),
+  members: async () => (await import('./admin/members.js')).renderMembers()
 };
 
 async function switchTab(name) {
