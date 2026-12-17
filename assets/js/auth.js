@@ -11,6 +11,7 @@ const showNotice = (message, kind = 'error') => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!isConfigured()) return;
   const data = new FormData(form);
   const { error } = await supabase.auth.signInWithPassword({
     email: String(data.get('email') ?? ''),

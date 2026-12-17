@@ -32,13 +32,15 @@ export async function createActivity({ branchId, title, description, category, i
   if (error) throw error;
 }
 
-export async function updateActivity(id, { title, description, category, imageUrl }) {
-  const { error } = await supabase.from('activities').update({
+export async function updateActivity(id, { title, description, category, imageUrl, branchId }) {
+  const patch = {
     title,
     description: description || null,
     category,
     image_url: imageUrl || null
-  }).eq('id', id);
+  };
+  if (branchId) patch.branch_id = branchId;
+  const { error } = await supabase.from('activities').update(patch).eq('id', id);
   if (error) throw error;
 }
 

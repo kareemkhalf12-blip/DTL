@@ -7,7 +7,8 @@ create type committee_kind as enum ('committee', 'pharmacy');
 create table branches (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
-  slug text not null unique
+  slug text not null unique,
+  is_main boolean not null default false
 );
 
 create table committees (

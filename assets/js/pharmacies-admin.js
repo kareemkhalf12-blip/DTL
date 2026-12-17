@@ -10,7 +10,7 @@ export async function renderPharmaciesAdmin(profile) {
 
   let branches = [];
   if (isSuper) {
-    const { data } = await supabase.from('branches').select('id, name').order('slug', { ascending: false });
+    const { data } = await supabase.from('branches').select('id, name').order('is_main', { ascending: false });
     branches = data ?? [];
   }
   const branchOptions = branches

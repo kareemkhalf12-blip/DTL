@@ -16,7 +16,7 @@ const showNotice = (message, kind = 'info') => {
 const committeeLabel = (code) => (code === 'Pharmacy' ? 'فريق الصيدلة' : code);
 
 async function loadBranches() {
-  const { data, error } = await supabase.from('branches').select('id, name, slug').order('slug', { ascending: false });
+  const { data, error } = await supabase.from('branches').select('id, name, is_main').order('is_main', { ascending: false });
   if (error) throw error;
   for (const branch of data) branchSelect.appendChild(new Option(branch.name, branch.id));
 }
@@ -37,6 +37,7 @@ branchSelect.addEventListener('change', () => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!isConfigured()) return;
   const data = new FormData(form);
   const values = {
     fullName: String(data.get('fullName') ?? ''),

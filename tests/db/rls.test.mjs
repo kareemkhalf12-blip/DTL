@@ -53,14 +53,30 @@ test('pending user sees only own profile', async () => {
   assert.deepEqual(rows.map(r => r.id), [memberA]);
 });
 
+test('active member also sees only own profile', async () => {
+  const { db, memberA } = await setup();
+  await db.exec(`update profiles set status='active' where id='${memberA}'`);
+  await actAs(db, memberA);
+  const { rows } = await db.query('select id from profiles');
+  assert.deepEqual(rows.map(r => r.id), [memberA]);
+});
+
+test('malformed metadata is rejected cleanly', async () => {
+  const { db } = await setup();
+  await assert.rejects(
+    signupUser(db, { branchId: 'not-a-uuid' }),
+    /بيانات الفرع غير صحيحة/
+  );
+});
+
 test('activity permissions are branch- and committee-scoped', async () => {
-  const { db, b, hrA, hrB, prA } = await setup();
+  const { db, b, hrA, hrB, prA, memberA } = await setup();
   await actAs(db, hrA);
   let res = await db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة','قوافل') returning id`, [b.komhamada]);
   assert.equal(res.rows.length, 1);
   await assert.rejects(
     db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة ب','قوافل')`, [b.damanhour]),
-    'cannot write the other branch'
+    /row-level security/
   );
   await actAs(db, hrB);
   res = await db.query(`insert into activities (branch_id, title, category) values ($1,'قافلة ب','قوافل') returning id`, [b.damanhour]);
@@ -68,7 +84,12 @@ test('activity permissions are branch- and committee-scoped', async () => {
   await actAs(db, prA);
   await assert.rejects(
     db.query(`insert into activities (branch_id, title, category) values ($1,'PR','قوافل')`, [b.komhamada]),
-    'only HR supervisors'
+    /row-level security/
+  );
+  await actAs(db, memberA);
+  await assert.rejects(
+    db.query(`insert into activities (branch_id, title, category) values ($1,'عضو','قوافل')`, [b.komhamada]),
+    /row-level security/
   );
 });
 
@@ -78,9 +99,9 @@ test('pharmacies: only pharmacy supervisors of that branch (or super admin)', as
   let res = await db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية') returning id`, [b.komhamada]);
   assert.equal(res.rows.length, 1);
   await actAs(db, hrA);
-  await assert.rejects(db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية HR')`, [b.komhamada]));
+  await assert.rejects(db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية HR')`, [b.komhamada]), /row-level security/);
   await actAs(db, memberA);
-  await assert.rejects(db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية عضو')`, [b.komhamada]));
+  await assert.rejects(db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية عضو')`, [b.komhamada]), /row-level security/);
   await actAs(db, superAdmin);
   res = await db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية سوبر') returning id`, [b.komhamada]);
   assert.equal(res.rows.length, 1);
@@ -89,7 +110,7 @@ test('pharmacies: only pharmacy supervisors of that branch (or super admin)', as
 test('board members: super admin only; public can read', async () => {
   const { db, superAdmin, hrA } = await setup();
   await actAs(db, hrA);
-  await assert.rejects(db.query(`insert into board_members (full_name) values ('عضو مجلس')`));
+  await assert.rejects(db.query(`insert into board_members (full_name) values ('عضو مجلس')`), /row-level security/);
   await actAs(db, superAdmin);
   const res = await db.query(`insert into board_members (full_name) values ('عضو مجلس') returning id`);
   assert.equal(res.rows.length, 1);

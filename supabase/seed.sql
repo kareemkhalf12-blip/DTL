@@ -1,6 +1,6 @@
-insert into branches (name, slug) values
-  ('كوم حمادة', 'komhamada'),
-  ('دمنهور', 'damanhour');
+insert into branches (name, slug, is_main) values
+  ('كوم حمادة', 'komhamada', true),
+  ('دمنهور', 'damanhour', false);
 
 insert into committees (branch_id, code, kind)
 select b.id, c.code, c.kind::committee_kind

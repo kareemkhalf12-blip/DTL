@@ -13,13 +13,6 @@ language sql stable security definer set search_path = public as $$
   )
 $$;
 
-create or replace function public.is_active_user() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from profiles where id = auth.uid() and status = 'active'
-  )
-$$;
-
 create or replace function public.is_hr_supervisor_of(b uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
@@ -61,9 +54,19 @@ create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
   meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
-  v_branch uuid := nullif(meta->>'branch_id', '')::uuid;
-  v_committee uuid := nullif(meta->>'committee_id', '')::uuid;
+  v_branch uuid;
+  v_committee uuid;
 begin
+  begin
+    v_branch := nullif(meta->>'branch_id', '')::uuid;
+  exception when invalid_text_representation then
+    raise exception 'بيانات الفرع غير صحيحة';
+  end;
+  begin
+    v_committee := nullif(meta->>'committee_id', '')::uuid;
+  exception when invalid_text_representation then
+    raise exception 'بيانات اللجنة غير صحيحة';
+  end;
   if v_committee is not null and not exists (
     select 1 from committees where id = v_committee and branch_id = v_branch
   ) then

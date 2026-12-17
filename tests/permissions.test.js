@@ -38,4 +38,7 @@ test('content helpers', () => {
   assert.equal(canManageBoard(hrSupervisor), false);
   assert.equal(canManagePharmacies(phSupervisor), true);
   assert.equal(canManagePharmacies(hrSupervisor), false);
+  assert.equal(canManageActivities(member), false);
+  assert.equal(canManagePharmacies(member), false);
+  assert.equal(canManageBoard(member), false);
 });
