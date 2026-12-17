@@ -93,18 +93,18 @@ export function renderFeedbackItem(item) {
   </div>`;
 }
 
-// Rows come ordered by sort_order, so consecutive offers of one provider group together.
+// Offers of the same provider are grouped together even if their rows are not adjacent.
 export function renderOffers(offers) {
-  const groups = [];
+  const groups = new Map();
   for (const o of offers ?? []) {
-    const last = groups.at(-1);
-    if (last && last.provider === o.provider) last.offers.push(o.offer);
-    else groups.push({ provider: o.provider, offers: [o.offer] });
+    if (!groups.has(o.provider)) groups.set(o.provider, []);
+    groups.get(o.provider).push(o.offer);
   }
-  return groups.map((g) => `
-    <div class="strong">${escapeHtml(g.provider)}</div>
-    ${g.offers.map((o) => `<div>${escapeHtml(o)}</div>`).join('')}
-    <br/>`).join('');
+  return [...groups].map(([provider, list]) => `
+    <div class="offer-group">
+      <div class="strong">${escapeHtml(provider)}</div>
+      ${list.map((o) => `<div>${escapeHtml(o)}</div>`).join('')}
+    </div>`).join('');
 }
 
 export function renderBranchCard(branch) {

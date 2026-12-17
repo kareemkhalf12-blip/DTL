@@ -13,12 +13,13 @@ export async function renderBoardAdmin() {
       <label>المنصب <input name="title"></label>
       <label>رابط الصورة <input name="imageUrl" type="url" placeholder="https://..."></label>
       <label>الترتيب <input name="sortOrder" type="number" value="0"></label>
+      <label>السنة <input name="year" type="number" min="2000" required></label>
       <button class="btn-primary" type="submit">إضافة</button>
     </form>
     <div id="board-notice" class="notice" hidden></div>
     <div class="table-wrap">
       <table class="data-table">
-        <thead><tr><th>الاسم</th><th>المنصب</th><th>الترتيب</th><th>القرار</th></tr></thead>
+        <thead><tr><th>الاسم</th><th>المنصب</th><th>السنة</th><th>الترتيب</th><th>القرار</th></tr></thead>
         <tbody id="board-rows"></tbody>
       </table>
     </div>
@@ -52,6 +53,7 @@ export async function renderBoardAdmin() {
         row.innerHTML = `
           <td>${escapeHtml(member.full_name)}</td>
           <td>${escapeHtml(member.title ?? '—')}</td>
+          <td>${escapeHtml(member.year ?? '—')}</td>
           <td>${escapeHtml(member.sort_order)}</td>
           <td>
             <button class="btn-small btn-edit" data-id="${escapeHtml(member.id)}">تعديل</button>
@@ -72,10 +74,11 @@ export async function renderBoardAdmin() {
       fullName: String(data.get('fullName') ?? '').trim(),
       title: String(data.get('title') ?? '').trim(),
       imageUrl: String(data.get('imageUrl') ?? '').trim(),
-      sortOrder: Number(data.get('sortOrder') ?? 0)
+      sortOrder: Number(data.get('sortOrder') ?? 0),
+      year: Number(data.get('year')) || null
     };
-    if (!payload.fullName) {
-      showNotice('الاسم مطلوب');
+    if (!payload.fullName || !payload.year) {
+      showNotice('الاسم والسنة مطلوبان');
       return;
     }
     try {
@@ -102,6 +105,7 @@ export async function renderBoardAdmin() {
       form.title.value = member.title ?? '';
       form.imageUrl.value = member.image_url ?? '';
       form.sortOrder.value = member.sort_order;
+      form.year.value = member.year ?? '';
       form.querySelector('button[type="submit"]').textContent = 'تحديث';
       form.scrollIntoView({ behavior: 'smooth' });
       return;

@@ -56,19 +56,28 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
-  const { error } = await supabase.auth.signUp({
-    email: values.email,
-    password: values.password,
-    options: {
-      data: {
-        full_name: values.fullName,
-        phone: values.phone,
-        requested_role: values.role,
-        branch_id: values.branchId,
-        committee_id: values.committeeId
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  let error;
+  try {
+    ({ error } = await supabase.auth.signUp({
+      email: values.email,
+      password: values.password,
+      options: {
+        data: {
+          full_name: values.fullName,
+          phone: values.phone,
+          requested_role: values.role,
+          branch_id: values.branchId,
+          committee_id: values.committeeId
+        }
       }
-    }
-  });
+    }));
+  } catch {
+    error = new Error('signup failed');
+  } finally {
+    submitButton.disabled = false;
+  }
 
   if (error) {
     showNotice('حدث خطأ أثناء إنشاء الحساب - حاول مرة أخرى', 'error');

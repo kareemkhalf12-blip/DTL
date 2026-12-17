@@ -130,6 +130,7 @@ export async function renderProjects() {
       form.querySelector('button[type="submit"]').textContent = 'إضافة';
       show('تم الحفظ', 'success');
       await reload();
+      document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'overview' }));
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');
     }
@@ -163,6 +164,7 @@ export async function renderProjects() {
       try {
         await deleteProject(project.id);
         await reload();
+        document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'overview' }));
       } catch { show('حدث خطأ - تأكد من صلاحياتك'); }
     }
   });

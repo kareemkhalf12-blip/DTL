@@ -15,4 +15,5 @@ begin
   on conflict do nothing;
 end $$;
 
-revoke execute on function public.set_member_titles(uuid, uuid[]) from anon;
+revoke execute on function public.set_member_titles(uuid, uuid[]) from public;
+grant execute on function public.set_member_titles(uuid, uuid[]) to authenticated;

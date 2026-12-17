@@ -24,6 +24,7 @@ const showNotice = (message, kind = 'error') => {
 };
 
 function renderProfile(profile) {
+  profileCard.hidden = false;
   profileCard.innerHTML = renderProfileCard(profile);
 }
 
@@ -179,6 +180,7 @@ function renderSuperAdminPanel() {
   });
 
   load();
+  subscribeToTable('profiles', load);
 }
 
 document.getElementById('logout-btn').addEventListener('click', async () => {

@@ -10,12 +10,15 @@ export async function renderBranchGrid(container) {
   ]);
   if (branchesResult.error) throw branchesResult.error;
   if (committeesResult.error) throw committeesResult.error;
-  container.innerHTML = branchesResult.data.map((branch) => `
-    <div class="panel branch-block">
-      <h3>${escapeHtml(branch.name)}</h3>
-      <div class="committee-grid">
-        ${committeesResult.data.filter((c) => c.branch_id === branch.id)
-          .map((c) => renderCommitteeCard({ branchSlug: branch.slug, code: c.code, kind: c.kind })).join('')}
-      </div>
-    </div>`).join('');
+  container.innerHTML = branchesResult.data.map((branch) => {
+    const list = committeesResult.data.filter((c) => c.branch_id === branch.id);
+    const regular = list.filter((c) => c.kind !== 'pharmacy');
+    const pharmacy = list.filter((c) => c.kind === 'pharmacy');
+    const card = (c) => renderCommitteeCard({ branchSlug: branch.slug, code: c.code, kind: c.kind });
+    return `<div class="panel branch-block">
+      <h3>${escapeHtml(branch.name)}${branch.is_main ? ' <small>الفرع الرئيسي</small>' : ''}</h3>
+      <div class="committee-grid">${regular.map(card).join('')}</div>
+      ${pharmacy.length ? `<div class="pharmacy-separate"><div class="committee-grid">${pharmacy.map(card).join('')}</div></div>` : ''}
+    </div>`;
+  }).join('');
 }

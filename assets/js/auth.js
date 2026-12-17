@@ -13,10 +13,19 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!isConfigured()) return;
   const data = new FormData(form);
-  const { error } = await supabase.auth.signInWithPassword({
-    email: String(data.get('email') ?? ''),
-    password: String(data.get('password') ?? '')
-  });
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  let error;
+  try {
+    ({ error } = await supabase.auth.signInWithPassword({
+      email: String(data.get('email') ?? '').trim(),
+      password: String(data.get('password') ?? '')
+    }));
+  } catch {
+    error = new Error('sign in failed');
+  } finally {
+    submitButton.disabled = false;
+  }
   if (error) {
     showNotice('بيانات الدخول غير صحيحة');
     return;
@@ -28,6 +37,7 @@ if (!isConfigured()) {
   showNotice('المنصة غير متصلة بقاعدة البيانات بعد');
   form.querySelector('button[type="submit"]').disabled = true;
 } else {
+  // submit handler above toggles the button while the request is in flight
   // Already signed in? Go straight to the dashboard.
   supabase.auth.getSession().then(({ data: { session } }) => {
     if (session) window.location.href = 'dashboard.html';

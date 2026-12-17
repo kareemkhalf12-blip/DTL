@@ -9,11 +9,11 @@ The site stays static (HTML/CSS/JS); Supabase provides accounts, data and all pe
 
 ## 2. Create the database
 
-In **SQL Editor**, run every file in `supabase/migrations/` in filename order (paste the whole file each time), then `supabase/seed.sql` and `supabase/seed-discounts.sql` (the 106 member-discount entries imported from the old site.html).
+In **SQL Editor**, run every file in `supabase/migrations/` in filename order (paste the whole file each time), then `supabase/seed.sql` and `supabase/seed-discounts.sql` (the 106 member-discount entries imported from the old site.html). If your project already ran older migrations, run only the files it has not run yet (in filename order), then re-run `seed.sql` for any new seed rows.
 
-`seed.sql` creates the two branches (كوم حمادة، دمنهور), the 7 committees per branch (HR, PR, FR, OC, MB, Marketing, PC) and the separate فريق الصيدلة in each branch.
+`seed.sql` creates the two branches (كوم حمادة، دمنهور), the 7 committees per branch (HR, PR, FR, OC, MB, Marketing, PC), the separate فريق الصيدلة in each branch, and the discount offers shown in the popup on `site.html`.
 
-The last migration creates the public `media` storage bucket. Uploads to it are restricted to the Super Admin. The free plan includes ~1GB of storage: for bigger videos use an external URL instead (the forms accept links too), or upgrade the bucket - the storage layer is S3-compatible so a larger provider needs configuration only, not code changes.
+Migration `202612170004_storage.sql` creates the public `media` storage bucket. Uploads to it are restricted to the Super Admin. The free plan includes ~1GB of storage: for bigger videos use an external URL instead (the forms accept links too), or upgrade the bucket - the storage layer is S3-compatible so a larger provider needs configuration only, not code changes.
 
 ## 3. Connect the site
 

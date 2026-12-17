@@ -76,6 +76,7 @@ export async function renderMembers() {
       const member = members.find((m) => m.id === select.dataset.id);
       if (member) member.membership_status = select.value;
       show('تم تحديث العضوية', 'success');
+      document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'overview' }));
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');
       await load();

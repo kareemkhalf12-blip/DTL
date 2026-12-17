@@ -77,6 +77,7 @@ async function boot() {
     return;
   }
   document.getElementById('admin-who').textContent = profile.full_name;
+  document.getElementById('tab-bar').hidden = false;
   const hash = window.location.hash.slice(1);
   await switchTab(Object.hasOwn(LOADERS, hash) ? hash : 'overview');
 }
