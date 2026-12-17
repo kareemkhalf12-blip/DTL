@@ -708,3 +708,24 @@ body::before {
   *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   .card:hover, .branch-card:hover, .committee-card:hover, .kpi:hover, .donation-card:hover { transform:none; }
 }
+
+/* 3D details for the protected pages (dashboard, admin, committee) */
+.panel h3, .branch-block h3, .admin-dialog h3 { text-shadow:0 2px 0 rgba(1,47,84,.55), 0 6px 14px rgba(0,0,0,.35); }
+.quick-links a {
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 3px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.quick-links a:hover { transform:translateY(-2px); box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.28); }
+.quick-links a:active { transform:translateY(1px); box-shadow:0 1px 0 rgba(0,0,0,.28); }
+.badge { box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 rgba(0,0,0,.22); }
+.pending-box { box-shadow:0 6px 0 rgba(0,0,0,.2), 0 16px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25); }
+.feedback-item { box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 0 rgba(0,0,0,.16); }
+.notice { box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 4px 12px rgba(0,0,0,.18); }
+.membership-select, .titles-cell select, .role-input {
+  background:rgba(255,255,255,.95); color:#053535; border:1px solid rgba(255,255,255,.35);
+}
+.admin-dialog::backdrop { backdrop-filter:blur(3px); }
+@media (hover:none) {
+  .quick-links a:hover { transform:none; }
+}
