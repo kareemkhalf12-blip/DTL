@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTL — إنشاء حساب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <a href="home-page.html">الرئيسية</a>
+    <a href="login.html">تسجيل الدخول</a>
+</nav>
+
+<section class="section auth-section">
+    <div class="form-card">
+        <h2 class="auth-title">إنشاء حساب</h2>
+        <div id="notice" class="notice" hidden></div>
+
+        <form id="register-form" novalidate>
+            <label>الاسم بالكامل
+                <input name="fullName" type="text" autocomplete="name" required>
+            </label>
+            <label>رقم الهاتف
+                <input name="phone" type="tel" autocomplete="tel">
+            </label>
+            <label>البريد الإلكتروني
+                <input name="email" type="email" autocomplete="email" required>
+            </label>
+            <label>كلمة المرور
+                <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+            </label>
+            <label>الفرع
+                <select name="branchId" id="branch-select" required>
+                    <option value="">اختر الفرع</option>
+                </select>
+            </label>
+            <label>اللجنة
+                <select name="committeeId" id="committee-select" required>
+                    <option value="">اختر اللجنة</option>
+                </select>
+            </label>
+
+            <fieldset class="role-choice">
+                <legend>نوع الحساب</legend>
+                <label class="inline"><input type="radio" name="role" value="member" checked> عضو</label>
+                <label class="inline"><input type="radio" name="role" value="supervisor"> مشرف</label>
+            </fieldset>
+
+            <button class="btn-primary" type="submit">إنشاء حساب</button>
+        </form>
+
+        <p class="auth-alt">عندك حساب؟ <a href="login.html">تسجيل الدخول</a></p>
+    </div>
+</section>
+
+<script type="module" src="assets/js/register.js"></script>
+</body>
+</html>

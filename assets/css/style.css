@@ -339,3 +339,20 @@ footer {
 .site-nav a { color:#fff; text-decoration:none; font-weight:700; padding:8px 16px; border-radius:10px; background:rgba(255,255,255,.12); transition:.25s; }
 .site-nav a:hover { background:linear-gradient(90deg,#ff692d,#db4306); }
 @media (max-width:700px){ .site-nav { gap:8px; padding:10px; } .site-nav a { padding:6px 10px; font-size:14px; } }
+
+/* ---------- FORMS / AUTH ---------- */
+.auth-section { max-width: 640px; }
+.form-card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(8px); border-radius:20px; padding:30px; }
+.auth-title { font-size:30px; margin-bottom:20px; }
+.form-card label { display:block; margin-bottom:16px; font-weight:700; }
+.form-card input:not([type="radio"]), .form-card select { display:block; width:100%; margin-top:8px; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.95); color:#053535; font-family:inherit; font-size:16px; }
+.role-choice { border:none; margin:0 0 18px; }
+.role-choice legend { font-weight:700; margin-bottom:10px; }
+.role-choice label.inline { display:inline-flex; align-items:center; gap:8px; margin-inline-end:18px; font-weight:600; margin-bottom:0; }
+.notice { padding:12px 16px; border-radius:12px; margin-bottom:16px; font-weight:700; }
+.notice-error { background:rgba(255,80,80,.2); border:1px solid rgba(255,80,80,.5); }
+.notice-success { background:rgba(0,255,170,.15); border:1px solid rgba(0,255,170,.5); }
+.notice-info { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.3); }
+.auth-alt { margin-top:18px; }
+.auth-alt a { color:#ffb38a; font-weight:700; }
+@media (max-width:700px){ .form-card { padding:20px; } }
