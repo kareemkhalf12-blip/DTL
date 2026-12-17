@@ -8,8 +8,8 @@ import { escapeHtml } from './lib/escape.js';
 import { labelFileInputs } from './lib/file-input.js';
 
 // Rendered for HR supervisors (own branch) and Super Admin (any branch).
-export async function renderActivitiesAdmin(profile) {
-  const panel = document.getElementById('activities-admin');
+export async function renderActivitiesAdmin(profile, containerId = 'activities-admin') {
+  const panel = document.getElementById(containerId);
   panel.hidden = false;
   // HR supervisors manage convoys across both branches like the Super Admin.
   const isSuper = profile.role === 'super_admin' || profile.committee_code === 'HR';
