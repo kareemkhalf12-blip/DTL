@@ -28,6 +28,7 @@ const LOADERS = {
   members: async () => (await import('./admin/members.js')).renderMembers(),
   projects: async () => (await import('./admin/projects.js')).renderProjects(),
   'team-projects': async () => (await import('./projects-admin.js')).renderProjectsAdmin('tab-team-projects'),
+  'admin-codes': async () => (await import('./hr/codes.js')).renderCodes('tab-admin-codes'),
   feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin(),
   board: async () => (await import('./admin/board.js')).renderBoard()
 };

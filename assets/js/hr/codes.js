@@ -5,8 +5,8 @@ import { committeeLabel } from '../lib/labels.js';
 
 const generateCode = () => `DTL-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
-export async function renderCodes() {
-  const panel = document.getElementById('tab-codes');
+export async function renderCodes(containerId = 'tab-codes') {
+  const panel = document.getElementById(containerId);
   panel.innerHTML = `
     <h3 class="panel-title">أكواد المشرفين</h3>
     <form id="code-form" class="admin-form">
