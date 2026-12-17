@@ -1,6 +1,8 @@
 import { supabase, isConfigured } from './supabase-client.js';
+import { safeNext } from './lib/navigation.js';
 
 const form = document.getElementById('login-form');
+const next = safeNext(new URLSearchParams(window.location.search).get('next'));
 const notice = document.getElementById('notice');
 
 const showNotice = (message, kind = 'error') => {
@@ -30,7 +32,7 @@ form.addEventListener('submit', async (event) => {
     showNotice('بيانات الدخول غير صحيحة');
     return;
   }
-  window.location.href = 'dashboard.html';
+  window.location.href = next;
 });
 
 if (!isConfigured()) {
@@ -40,6 +42,6 @@ if (!isConfigured()) {
   // submit handler above toggles the button while the request is in flight
   // Already signed in? Go straight to the dashboard.
   supabase.auth.getSession().then(({ data: { session } }) => {
-    if (session) window.location.href = 'dashboard.html';
+    if (session) window.location.href = next;
   });
 }

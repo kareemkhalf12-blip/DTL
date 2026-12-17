@@ -2,8 +2,10 @@ import { supabase, isConfigured } from './supabase-client.js';
 import { getOwnProfile } from './data/profiles.js';
 import { isSuperAdmin } from './lib/permissions.js';
 import { renderOverview } from './admin/overview.js';
+import { escapeHtml } from './lib/escape.js';
 
 const notice = document.getElementById('notice');
+const tabBar = document.getElementById('tab-bar');
 const loaded = new Set();
 let profile = null;
 
@@ -56,6 +58,38 @@ document.getElementById('tab-bar').addEventListener('click', (event) => {
   if (button) switchTab(button.dataset.tab);
 });
 
+// The Super Admin entry box: login / create account when there is no session.
+function renderAuthBox() {
+  tabBar.hidden = true;
+  document.getElementById('tab-overview').innerHTML = `
+    <div class="panel admin-auth-box">
+      <h3 class="auth-title">الإدارة العليا</h3>
+      <p class="muted">سجّل الدخول بحساب الإدارة أو أنشئ حساب جديد.</p>
+      <div class="team-cta">
+        <a class="btn-primary" href="login.html?next=admin.html">تسجيل الدخول</a>
+        <a class="btn-primary" href="register.html">إنشاء حساب</a>
+      </div>
+    </div>`;
+}
+
+function renderNoAccess(p) {
+  tabBar.hidden = true;
+  document.getElementById('tab-overview').innerHTML = `
+    <div class="panel admin-auth-box">
+      <h3>${escapeHtml(p.full_name)}</h3>
+      <p>حسابك مسجّل لكنه ليس Super Admin أو لسه قيد المراجعة.</p>
+      <p class="muted">الدور: ${escapeHtml(p.role)} - الحالة: ${escapeHtml(p.status)}</p>
+      <div class="team-cta">
+        <a class="btn-primary" href="dashboard.html">لوحة التحكم</a>
+        <button id="no-access-logout" class="nav-button" type="button">تسجيل الخروج</button>
+      </div>
+    </div>`;
+  document.getElementById('no-access-logout').addEventListener('click', async () => {
+    await signOut();
+    window.location.href = 'login.html?next=admin.html';
+  });
+}
+
 async function boot() {
   if (!isConfigured()) {
     showAdminNotice('المنصة غير متصلة بقاعدة البيانات بعد');
@@ -63,14 +97,15 @@ async function boot() {
   }
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) {
-    window.location.replace('login.html');
+    renderAuthBox();
     return;
   }
   profile = await getOwnProfile();
   if (!isSuperAdmin(profile)) {
-    window.location.replace('dashboard.html');
+    renderNoAccess(profile);
     return;
   }
+  tabBar.hidden = false;
   document.getElementById('admin-who').textContent = profile.full_name;
   document.getElementById('tab-bar').hidden = false;
   const hash = window.location.hash.slice(1);

@@ -428,6 +428,7 @@ footer {
 .member-role-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
 .member-role-row .role-input { flex:1; min-width:140px; padding:8px; border-radius:8px; font-family:inherit; }
 .admin-dialog { width:min(640px, 92vw); border:none; border-radius:20px; padding:24px; background:#0a3a5c; color:#fff; }
+.admin-auth-box { max-width:520px; margin:0 auto; }
 .admin-dialog::backdrop { background:rgba(0,0,0,.6); }
 @media (max-width:700px){ .admin-dialog { width:96vw; padding:16px; } }
 
