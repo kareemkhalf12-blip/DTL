@@ -99,5 +99,9 @@ if (!isConfigured()) {
   showNotice('المنصة غير متصلة بقاعدة البيانات بعد', 'error');
   form.querySelector('button[type="submit"]').disabled = true;
 } else {
+  // Already signed in? Go straight to the dashboard.
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (session) window.location.href = 'dashboard.html';
+  });
   loadBranches().catch(() => showNotice('تعذر تحميل الفروع', 'error'));
 }

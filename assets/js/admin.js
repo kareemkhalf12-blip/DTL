@@ -1,5 +1,5 @@
 import { supabase, isConfigured } from './supabase-client.js';
-import { getOwnProfile, signOut } from './data/profiles.js';
+import { getOwnProfile } from './data/profiles.js';
 import { isSuperAdmin } from './lib/permissions.js';
 import { renderOverview } from './admin/overview.js';
 
@@ -54,11 +54,6 @@ document.addEventListener('admin-data-changed', (event) => {
 document.getElementById('tab-bar').addEventListener('click', (event) => {
   const button = event.target.closest('.tab-btn');
   if (button) switchTab(button.dataset.tab);
-});
-
-document.getElementById('logout-btn').addEventListener('click', async () => {
-  if (isConfigured()) await signOut();
-  window.location.href = 'login.html';
 });
 
 async function boot() {

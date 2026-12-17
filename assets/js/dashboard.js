@@ -1,6 +1,6 @@
 import { supabase, isConfigured } from './supabase-client.js';
 import {
-  getOwnProfile, signOut, listPendingMembers, setProfileStatus,
+  getOwnProfile, listPendingMembers, setProfileStatus,
   listPendingSupervisors, listAllProfiles
 } from './data/profiles.js';
 import { isApproved, canApproveMembers, canApproveSupervisors, canManageActivities, canManageBoard, canManagePharmacies } from './lib/permissions.js';
@@ -183,11 +183,6 @@ function renderSuperAdminPanel() {
   subscribeToTable('profiles', load);
 }
 
-document.getElementById('logout-btn').addEventListener('click', async () => {
-  if (isConfigured()) await signOut();
-  window.location.href = 'login.html';
-});
-
 async function boot() {
   if (!isConfigured()) {
     showNotice('المنصة غير متصلة بقاعدة البيانات بعد');
@@ -210,7 +205,12 @@ async function boot() {
   }
   document.getElementById('panels').hidden = false;
   if (canApproveSupervisors(profile)) {
-    document.querySelector('.site-nav')?.insertAdjacentHTML('beforeend', '<a href="admin.html">الإدارة</a>');
+    document.getElementById('logout-btn')?.insertAdjacentHTML('beforebegin', '<a href="admin.html">الإدارة</a>');
+    document.getElementById('pending-box').insertAdjacentHTML('afterend', `
+      <a class="panel shortcut-card" href="admin.html">
+        <strong>الإدارة العليا</strong>
+        <span class="muted">الأعضاء، المشاريع، الآراء والشكاوى، المسميات، مجلس الإدارة السنوي</span>
+      </a>`);
   }
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
   if (canApproveMembers(profile)) renderFeedbackList(document.getElementById('feedback-panel'), { title: 'الآراء والشكاوى' });

@@ -518,6 +518,14 @@ img { max-width:100%; }
 .committee-card { box-shadow:0 8px 20px rgba(0,0,0,.18); }
 .committee-card:hover { box-shadow:0 12px 26px rgba(0,0,0,.28); }
 
+/* active navigation link */
+.site-nav a.active { background:linear-gradient(90deg, var(--dtl-orange-1), var(--dtl-orange-2)); box-shadow:0 6px 16px rgba(0,0,0,.22); }
+
+/* dashboard shortcut card */
+.shortcut-card { display:flex; flex-direction:column; gap:4px; margin-top:24px; text-decoration:none; color:#fff; transition:transform .2s ease, background .2s ease; }
+.shortcut-card:hover { background:rgba(255,255,255,.14); transform:translateY(-2px); }
+.shortcut-card strong { font-size:20px; }
+
 /* footer */
 footer { margin-top:40px; border-top:1px solid rgba(255,255,255,.12); padding-top:22px; opacity:.85; font-size:15px; }
 
