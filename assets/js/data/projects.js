@@ -1,4 +1,4 @@
-import { supabase } from '../supabase-client.js';
+import { supabase, ensureAffected } from '../supabase-client.js';
 
 const COLUMNS = 'id, title, description, created_at, project_media(id, kind, url), project_members(profile_id, role_title, profiles(full_name))';
 
@@ -14,13 +14,15 @@ export async function createProject({ title, description }) {
 }
 
 export async function updateProject(id, { title, description }) {
-  const { error } = await supabase.from('projects').update({ title, description: description || null }).eq('id', id);
+  const { data, error } = await supabase.from('projects').update({ title, description: description || null }).eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 export async function deleteProject(id) {
-  const { error } = await supabase.from('projects').delete().eq('id', id);
+  const { data, error } = await supabase.from('projects').delete().eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 export async function addProjectMedia(projectId, { kind, url }) {
@@ -29,8 +31,9 @@ export async function addProjectMedia(projectId, { kind, url }) {
 }
 
 export async function removeProjectMedia(id) {
-  const { error } = await supabase.from('project_media').delete().eq('id', id);
+  const { data, error } = await supabase.from('project_media').delete().eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 export async function addProjectMember(projectId, profileId, roleTitle) {
@@ -39,13 +42,15 @@ export async function addProjectMember(projectId, profileId, roleTitle) {
 }
 
 export async function updateProjectMemberRole(projectId, profileId, roleTitle) {
-  const { error } = await supabase.from('project_members').update({ role_title: roleTitle || null })
-    .eq('project_id', projectId).eq('profile_id', profileId);
+  const { data, error } = await supabase.from('project_members').update({ role_title: roleTitle || null })
+    .eq('project_id', projectId).eq('profile_id', profileId).select('profile_id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 export async function removeProjectMember(projectId, profileId) {
-  const { error } = await supabase.from('project_members').delete()
-    .eq('project_id', projectId).eq('profile_id', profileId);
+  const { data, error } = await supabase.from('project_members').delete()
+    .eq('project_id', projectId).eq('profile_id', profileId).select('profile_id');
   if (error) throw error;
+  ensureAffected(data);
 }

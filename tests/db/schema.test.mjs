@@ -17,8 +17,9 @@ test('admin management tables exist', async () => {
 
 test('discount members table preserves legacy ids', async () => {
   const db = await createTestDb();
-  const { rows } = await db.query(`select to_regclass('public.discount_members') as t`);
+  const { rows } = await db.query(`select to_regclass('public.discount_members') as t, to_regclass('public.discount_offers') as o`);
   assert.ok(rows[0].t);
+  assert.ok(rows[0].o);
   await db.exec(`insert into discount_members (legacy_id, full_name, family_members) values (1, 'أحمد', array['أ','ب'])`);
   await assert.rejects(
     db.exec(`insert into discount_members (legacy_id, full_name) values (1, 'مكرر')`),

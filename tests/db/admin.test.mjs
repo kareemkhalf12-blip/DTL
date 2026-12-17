@@ -24,6 +24,35 @@ test('members cannot manage titles or their own titles', async () => {
   await assert.rejects(db.query(`insert into member_titles (profile_id, title_id) values ($1, $2)`, [memberA, titleId]), /permission denied|row-level security/);
 });
 
+test('supervisors cannot manage titles either', async () => {
+  const { db, prA, titleId, memberA } = await setup();
+  await actAs(db, prA);
+  await assert.rejects(db.query(`insert into titles (name) values ('نائب')`), /row-level security/);
+  await assert.rejects(db.query(`insert into member_titles (profile_id, title_id) values ($1, $2)`, [memberA, titleId]), /row-level security/);
+});
+
+test('project update and delete are super admin only', async () => {
+  const { db, superAdmin, hrA } = await setup();
+  await actAs(db, superAdmin);
+  const p = await db.query(`insert into projects (title) values ('مشروع') returning id`);
+  const projectId = p.rows[0].id;
+  await actAs(db, hrA);
+  assert.equal((await db.query(`update projects set title='hack' where id=$1 returning id`, [projectId])).rows.length, 0);
+  assert.equal((await db.query(`delete from projects where id=$1 returning id`, [projectId])).rows.length, 0);
+  await actAs(db, superAdmin);
+  assert.equal((await db.query(`delete from projects where id=$1 returning id`, [projectId])).rows.length, 1);
+});
+
+test('feedback delete is super admin only', async () => {
+  const { db, memberA, hrA, superAdmin } = await setup();
+  await actAs(db, memberA);
+  const f = await db.query(`insert into feedback (message) values ('x') returning id`);
+  await actAs(db, hrA);
+  assert.equal((await db.query(`delete from feedback where id=$1 returning id`, [f.rows[0].id])).rows.length, 0);
+  await actAs(db, superAdmin);
+  assert.equal((await db.query(`delete from feedback where id=$1 returning id`, [f.rows[0].id])).rows.length, 1);
+});
+
 test('membership_status can only be changed by super admin', async () => {
   const { db, memberA, hrA, superAdmin } = await setup();
   await actAs(db, memberA);

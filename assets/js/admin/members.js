@@ -73,6 +73,8 @@ export async function renderMembers() {
     const select = event.target;
     try {
       await setMembershipStatus(select.dataset.id, select.value);
+      const member = members.find((m) => m.id === select.dataset.id);
+      if (member) member.membership_status = select.value;
       show('تم تحديث العضوية', 'success');
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');
@@ -87,6 +89,8 @@ export async function renderMembers() {
     const ids = [...select.selectedOptions].map((o) => o.value);
     try {
       await setMemberTitles(button.dataset.id, ids);
+      const member = members.find((m) => m.id === button.dataset.id);
+      if (member) member.member_titles = ids.map((id) => ({ title_id: id }));
       show('تم حفظ المسميات', 'success');
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');

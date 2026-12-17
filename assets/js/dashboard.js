@@ -207,6 +207,9 @@ async function boot() {
     return; // pending/rejected users get no committee content
   }
   document.getElementById('panels').hidden = false;
+  if (canApproveSupervisors(profile)) {
+    document.querySelector('.site-nav')?.insertAdjacentHTML('beforeend', '<a href="admin.html">الإدارة</a>');
+  }
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
   if (canApproveMembers(profile)) renderFeedbackList(document.getElementById('feedback-panel'), { title: 'الآراء والشكاوى' });
   if (profile.role === 'member') renderMemberFeedbackForm();

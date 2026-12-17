@@ -1,4 +1,4 @@
-import { supabase } from '../supabase-client.js';
+import { supabase, ensureAffected } from '../supabase-client.js';
 
 // Returns the signed-in user's profile with joined branch/committee info.
 export async function getOwnProfile() {
@@ -78,8 +78,9 @@ export async function listAllProfilesWithTitles() {
 }
 
 export async function setMembershipStatus(id, membershipStatus) {
-  const { error } = await supabase.from('profiles').update({ membership_status: membershipStatus }).eq('id', id);
+  const { data, error } = await supabase.from('profiles').update({ membership_status: membershipStatus }).eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 // Replaces the member's titles with exactly titleIds in one transaction.

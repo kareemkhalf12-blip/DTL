@@ -128,6 +128,7 @@ export async function renderBoard() {
     if (!window.confirm('حذف عضو المجلس؟')) return;
     try {
       await deleteBoardMember(member.id);
+      await loadYears();
       await loadRows();
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');

@@ -3,7 +3,7 @@ import {
   addProjectMedia, removeProjectMedia,
   addProjectMember, updateProjectMemberRole, removeProjectMember
 } from '../data/projects.js';
-import { listAllProfiles } from '../data/profiles.js';
+import { listAllProfilesWithTitles } from '../data/profiles.js';
 import { uploadMedia } from '../data/storage.js';
 import { renderProjectCard } from '../lib/render.js';
 import { escapeHtml } from '../lib/escape.js';
@@ -114,7 +114,7 @@ export async function renderProjects() {
     for (const p of profiles.filter((p) => !memberIds.has(p.id))) {
       select.appendChild(new Option(`${p.full_name}${p.branches?.name ? ' - ' + p.branches.name : ''}`, p.id));
     }
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
 
   form.addEventListener('submit', async (event) => {
@@ -219,7 +219,7 @@ export async function renderProjects() {
   document.getElementById('close-dialog').addEventListener('click', () => dialog.close());
 
   try {
-    profiles = await listAllProfiles();
+    profiles = await listAllProfilesWithTitles();
     await reload();
     for (const table of ['projects', 'project_media', 'project_members']) {
       subscribeToTable(table, reload);

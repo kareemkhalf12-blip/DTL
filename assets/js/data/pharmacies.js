@@ -1,4 +1,4 @@
-import { supabase } from '../supabase-client.js';
+import { supabase, ensureAffected } from '../supabase-client.js';
 
 const COLUMNS = 'id, branch_id, name, description, image_url, sort_order, created_at, branches(name)';
 
@@ -35,16 +35,18 @@ export async function createPharmacy({ branchId, name, description, imageUrl, so
 }
 
 export async function updatePharmacy(id, { name, description, imageUrl, sortOrder }) {
-  const { error } = await supabase.from('pharmacies').update({
+  const { data, error } = await supabase.from('pharmacies').update({
     name,
     description: description || null,
     image_url: imageUrl || null,
     sort_order: Number(sortOrder) || 0
-  }).eq('id', id);
+  }).eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 export async function deletePharmacy(id) {
-  const { error } = await supabase.from('pharmacies').delete().eq('id', id);
+  const { data, error } = await supabase.from('pharmacies').delete().eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }

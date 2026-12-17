@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderCommitteeCard,
-  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem, renderBranchCard
+  renderProfileCard, renderKpiCards, renderProjectCard, renderFeedbackItem, renderBranchCard, renderOffers
 } from '../assets/js/lib/render.js';
 
 test('renders title, category and description', () => {
@@ -66,6 +66,18 @@ test('branch card escapes name and marks the main branch', () => {
   assert.ok(!html.includes('<b>فرع</b>'));
   assert.match(html, /الفرع الرئيسي/);
   assert.ok(!renderBranchCard({ name: 'دمنهور', is_main: false }).includes('الفرع الرئيسي'));
+});
+
+test('offers render grouped by provider with escaping', () => {
+  const html = renderOffers([
+    { provider: 'صيدليات فياض', offer: 'خصم 15' },
+    { provider: 'صيدليات فياض', offer: 'خصم 7' },
+    { provider: '<b>مركز</b>', offer: 'مجانا' }
+  ]);
+  assert.equal((html.match(/صيدليات فياض/g) || []).length, 1, 'provider header once');
+  assert.match(html, /خصم 15/);
+  assert.match(html, /خصم 7/);
+  assert.ok(!html.includes('<b>مركز</b>'));
 });
 
 test('escapes user content (XSS)', () => {

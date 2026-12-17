@@ -39,8 +39,8 @@ export function renderMemberFeedbackForm() {
 // HR supervisors (own branch) and Super Admin (all) - RLS decides what comes back.
 export async function renderFeedbackList(container, { title }) {
   container.hidden = false;
-  container.innerHTML = `<h3>${escapeHtml(title)}</h3><div id="feedback-items"><p class="muted">جارٍ التحميل...</p></div>`;
-  const items = document.getElementById('feedback-items');
+  container.innerHTML = `<h3>${escapeHtml(title)}</h3><div class="feedback-items"><p class="muted">جارٍ التحميل...</p></div>`;
+  const items = container.querySelector('.feedback-items');
   const load = async () => {
     try {
       const feedback = await listFeedback();

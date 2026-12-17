@@ -176,34 +176,16 @@
     </div>
     <div class="popup" id="discount-popup">
         <h2 style="margin-bottom: 10px;">Discount Information</h2>
-        <div class="strong">مركز غنيم للاسنان - مركز د محمد رمضان</div>
-        <div>الكشف مجانا</div>
-        <div>%حشو العصب خصم 25</div>
-        <div>%باقي الخدمات خصم 30</div>
-        <br/>
-        <div class="strong">صيدليات فياض</div>
-        <div>%الادوية المحلية خصم 15</div>
-        <div>%الادوية المستوردة خصم 7</div>
-        <br/>
-        <div class="strong">%معمل عناية خصم 50</div>
-        <br/>
-        <div class="strong">%مركز تسلا للاشعة خصم 50</div>
-        <br/>
-        <div class="strong">%مركز علاجك طبيعي خصم 50</div>
-        <br/>
-        <div class="strong">%تقي للبصريات 25</div>
-        <br/>
-        <div class="strong">%د احمد زيدان - جراجة تجميل - مستشفي المبرة 50</div>
-        <br/>
-        <div class="strong">%باقي العيادات خصم 50</div>
+        <div id="popup-offers"></div>
         
         <button onclick="closePopup()">Close</button>
     </div>
     <div class="overlay" id="overlay" onclick="closePopup()"></div>
 <script type="module">
     import { isConfigured } from './assets/js/supabase-client.js';
-    import { getDiscountMember, getFirstDiscountMember } from './assets/js/data/discounts.js';
+    import { getDiscountMember, getFirstDiscountMember, listDiscountOffers } from './assets/js/data/discounts.js';
     import { escapeHtml } from './assets/js/lib/escape.js';
+    import { renderOffers } from './assets/js/lib/render.js';
 
     const memberContainer = document.getElementById("member-info");
 
@@ -235,6 +217,15 @@
     }
     window.closePopup = closePopup; // the overlay uses an inline onclick
 
+    async function loadOffers() {
+        const box = document.getElementById('popup-offers');
+        try {
+            box.innerHTML = renderOffers(await listDiscountOffers());
+        } catch {
+            box.innerHTML = '<p>تعذر تحميل الخصومات</p>';
+        }
+    }
+
     if (!isConfigured()) {
         memberContainer.innerHTML = '<p>المنصة غير متصلة بقاعدة البيانات بعد</p>';
     } else {
@@ -242,6 +233,7 @@
         const member = (await getDiscountMember(memberId)) ?? (await getFirstDiscountMember());
         if (member) displayMember(member);
         else memberContainer.innerHTML = '<p>No members found</p>';
+        await loadOffers();
     }
 </script>
 </body>

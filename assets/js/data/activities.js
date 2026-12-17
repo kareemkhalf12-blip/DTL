@@ -1,4 +1,4 @@
-import { supabase } from '../supabase-client.js';
+import { supabase, ensureAffected } from '../supabase-client.js';
 
 const COLUMNS = 'id, branch_id, title, description, category, image_url, created_at, branches(name)';
 
@@ -40,11 +40,13 @@ export async function updateActivity(id, { title, description, category, imageUr
     image_url: imageUrl || null
   };
   if (branchId) patch.branch_id = branchId;
-  const { error } = await supabase.from('activities').update(patch).eq('id', id);
+  const { data, error } = await supabase.from('activities').update(patch).eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }
 
 export async function deleteActivity(id) {
-  const { error } = await supabase.from('activities').delete().eq('id', id);
+  const { data, error } = await supabase.from('activities').delete().eq('id', id).select('id');
   if (error) throw error;
+  ensureAffected(data);
 }

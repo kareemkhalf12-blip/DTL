@@ -93,6 +93,20 @@ export function renderFeedbackItem(item) {
   </div>`;
 }
 
+// Rows come ordered by sort_order, so consecutive offers of one provider group together.
+export function renderOffers(offers) {
+  const groups = [];
+  for (const o of offers ?? []) {
+    const last = groups.at(-1);
+    if (last && last.provider === o.provider) last.offers.push(o.offer);
+    else groups.push({ provider: o.provider, offers: [o.offer] });
+  }
+  return groups.map((g) => `
+    <div class="strong">${escapeHtml(g.provider)}</div>
+    ${g.offers.map((o) => `<div>${escapeHtml(o)}</div>`).join('')}
+    <br/>`).join('');
+}
+
 export function renderBranchCard(branch) {
   return `<div class="branch-card">
     ${escapeHtml(branch.name)}

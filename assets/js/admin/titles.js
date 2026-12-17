@@ -1,6 +1,5 @@
-import { supabase } from '../supabase-client.js';
 import { listTitles, createTitle, updateTitle, deleteTitle } from '../data/titles.js';
-import { renderCommitteeCard } from '../lib/render.js';
+import { renderBranchGrid } from './branch-grid.js';
 import { escapeHtml } from '../lib/escape.js';
 
 export async function renderTitles() {
@@ -38,20 +37,7 @@ export async function renderTitles() {
   };
 
   async function loadDepartments() {
-    const [branchesResult, committeesResult] = await Promise.all([
-      supabase.from('branches').select('id, name, slug, is_main').order('is_main', { ascending: false }),
-      supabase.from('committees').select('id, branch_id, code, kind')
-    ]);
-    if (branchesResult.error) throw branchesResult.error;
-    if (committeesResult.error) throw committeesResult.error;
-    document.getElementById('departments').innerHTML = branchesResult.data.map((branch) => `
-      <div class="panel branch-block">
-        <h3>${escapeHtml(branch.name)}</h3>
-        <div class="committee-grid">
-          ${committeesResult.data.filter((c) => c.branch_id === branch.id)
-            .map((c) => renderCommitteeCard({ branchSlug: branch.slug, code: c.code, kind: c.kind })).join('')}
-        </div>
-      </div>`).join('');
+    await renderBranchGrid(document.getElementById('departments'));
   }
 
   async function loadTitles() {
@@ -89,6 +75,7 @@ export async function renderTitles() {
       form.querySelector('button[type="submit"]').textContent = 'إضافة';
       show('تم الحفظ', 'success');
       await loadTitles();
+      document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'members' }));
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');
     }
@@ -110,6 +97,7 @@ export async function renderTitles() {
       await deleteTitle(title.id);
       show('تم الحذف', 'success');
       await loadTitles();
+      document.dispatchEvent(new CustomEvent('admin-data-changed', { detail: 'members' }));
     } catch {
       show('حدث خطأ - تأكد من صلاحياتك');
     }

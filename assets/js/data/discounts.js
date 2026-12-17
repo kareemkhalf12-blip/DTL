@@ -23,6 +23,15 @@ export async function getFirstDiscountMember() {
   return data;
 }
 
+export async function listDiscountOffers() {
+  const { data, error } = await supabase
+    .from('discount_offers')
+    .select('provider, offer, sort_order')
+    .order('sort_order');
+  if (error) throw error;
+  return data;
+}
+
 export async function listDiscountMembers() {
   const { data, error } = await supabase
     .from('discount_members')

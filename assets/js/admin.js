@@ -31,7 +31,6 @@ async function switchTab(name) {
   }
   history.replaceState(null, '', `#${name}`);
   if (loaded.has(name)) return;
-  loaded.add(name);
   const loader = LOADERS[name];
   if (!loader) {
     document.getElementById(`tab-${name}`).innerHTML = '<p class="muted">قريبًا</p>';
@@ -39,10 +38,18 @@ async function switchTab(name) {
   }
   try {
     await loader(profile);
+    loaded.add(name); // only after success, so a failed tab retries on reopen
   } catch {
     showAdminNotice('تعذر تحميل القسم');
   }
 }
+
+// A tab that writes data can invalidate another already-loaded tab.
+document.addEventListener('admin-data-changed', (event) => {
+  const tab = event.detail;
+  loaded.delete(tab);
+  if (Object.hasOwn(LOADERS, tab) && !document.getElementById(`tab-${tab}`).hidden) switchTab(tab);
+});
 
 document.getElementById('tab-bar').addEventListener('click', (event) => {
   const button = event.target.closest('.tab-btn');
@@ -70,7 +77,8 @@ async function boot() {
     return;
   }
   document.getElementById('admin-who').textContent = profile.full_name;
-  await switchTab(window.location.hash.slice(1) in LOADERS ? window.location.hash.slice(1) : 'overview');
+  const hash = window.location.hash.slice(1);
+  await switchTab(Object.hasOwn(LOADERS, hash) ? hash : 'overview');
 }
 
-boot();
+boot().catch(() => showAdminNotice('حدث خطأ أثناء تحميل الصفحة'));
