@@ -17,3 +17,14 @@ export function renderActivityCard(activity) {
     ${branch}
   </div>`;
 }
+
+export function renderBoardMemberCard(member) {
+  const image = member.image_url
+    ? `<img class="card-img member-img" src="${escapeHtml(member.image_url)}" alt="${escapeHtml(member.full_name)}" loading="lazy">`
+    : '';
+  return `<div class="card member-card">
+    ${image}
+    <h3>${escapeHtml(member.full_name)}</h3>
+    ${member.title ? `<p class="card-meta">${escapeHtml(member.title)}</p>` : ''}
+  </div>`;
+}
