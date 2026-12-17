@@ -12,18 +12,48 @@ const code = params.get('committee');
 
 const notice = (message) => `<div class="panel">${escapeHtml(message)}</div>`;
 
+function memberTable(rows, emptyText) {
+  if (!rows.length) return `<p class="muted">${emptyText}</p>`;
+  return `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th></tr></thead>
+        <tbody>
+          ${rows.map((m) => `
+            <tr>
+              <td>${escapeHtml(m.full_name)}</td>
+              <td>${escapeHtml(ROLE_LABELS[m.role] ?? m.role)}</td>
+              <td><span class="badge ${escapeHtml(m.status)}">${escapeHtml(STATUS_LABELS[m.status] ?? m.status)}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 async function boot() {
   if (!isConfigured()) {
     container.innerHTML = notice('المنصة غير متصلة بقاعدة البيانات بعد');
     return;
   }
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) {
-    window.location.replace('login.html');
-    return;
-  }
   if (!branchSlug || !code) {
     container.innerHTML = notice('اللجنة غير موجودة');
+    return;
+  }
+
+  const returnUrl = `committee.html?branch=${encodeURIComponent(branchSlug)}&committee=${encodeURIComponent(code)}`;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    // come back to this committee after logging in
+    sessionStorage.setItem('DTL_RETURN', returnUrl);
+    container.innerHTML = `
+      <div class="panel admin-auth-box">
+        <h3 class="auth-title">${escapeHtml(committeeLabel(code))} - ${escapeHtml(branchSlug)}</h3>
+        <p class="muted">سجّل الدخول لعرض مشرفي وأعضاء اللجنة.</p>
+        <div class="team-cta">
+          <a class="btn-primary" href="login.html">تسجيل الدخول</a>
+          <a class="btn-primary" href="register.html">إنشاء حساب</a>
+        </div>
+      </div>`;
     return;
   }
 
@@ -56,25 +86,23 @@ async function boot() {
     .order('full_name');
   if (error) throw error;
 
-  const rows = members.map((m) => `
-    <tr>
-      <td>${escapeHtml(m.full_name)}</td>
-      <td>${escapeHtml(ROLE_LABELS[m.role] ?? m.role)}</td>
-      <td><span class="badge ${escapeHtml(m.status)}">${escapeHtml(STATUS_LABELS[m.status] ?? m.status)}</span></td>
-    </tr>`).join('');
+  const supervisors = members.filter((m) => m.role === 'supervisor');
+  const regularMembers = members.filter((m) => m.role !== 'supervisor');
 
   container.innerHTML = `
     ${quickLinks}
     <div class="panel">
       <h3>${escapeHtml(committee.branches.name)} - ${escapeHtml(committeeLabel(committee.code))}</h3>
-      <p class="muted">أعضاء يمكنك رؤيتهم</p>
-      ${members.length ? `
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>` : '<p>لا يوجد أعضاء لعرضهم</p>'}
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-value">${escapeHtml(supervisors.length)}</span><span class="kpi-label">المشرفون</span></div>
+        <div class="kpi"><span class="kpi-value">${escapeHtml(regularMembers.length)}</span><span class="kpi-label">الأعضاء</span></div>
+      </div>
+
+      <h4 class="panel-title"><i class="fa-solid fa-user-shield"></i> المشرفون</h4>
+      ${memberTable(supervisors, 'لا يوجد مشرفون لعرضهم')}
+
+      <h4 class="panel-title"><i class="fa-solid fa-users"></i> الأعضاء</h4>
+      ${memberTable(regularMembers, 'لا يوجد أعضاء لعرضهم')}
     </div>`;
 }
 

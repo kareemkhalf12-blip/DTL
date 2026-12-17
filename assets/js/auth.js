@@ -1,8 +1,12 @@
 import { supabase, isConfigured } from './supabase-client.js';
-import { safeNext } from './lib/navigation.js';
+import { safeNext, safeReturn } from './lib/navigation.js';
 
 const form = document.getElementById('login-form');
-const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+const storedReturn = sessionStorage.getItem('DTL_RETURN');
+if (storedReturn) sessionStorage.removeItem('DTL_RETURN');
+const next = storedReturn
+  ? safeReturn(storedReturn, safeNext(new URLSearchParams(window.location.search).get('next')))
+  : safeNext(new URLSearchParams(window.location.search).get('next'));
 const notice = document.getElementById('notice');
 
 const showNotice = (message, kind = 'error') => {
