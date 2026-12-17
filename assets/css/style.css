@@ -364,6 +364,7 @@ footer {
 .dashboard-grid { display:grid; gap:24px; margin-top:24px; }
 .panel { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(8px); border-radius:20px; padding:24px; }
 .panel h3 { font-size:22px; margin-bottom:16px; }
+.panel h3.panel-subtitle { margin-top:28px; }
 .profile-card { display:flex; flex-wrap:wrap; gap:12px 26px; align-items:center; }
 .badge { display:inline-block; padding:4px 14px; border-radius:999px; font-weight:700; font-size:14px; background:rgba(255,255,255,.15); }
 .badge.active { background:rgba(0,255,170,.2); }

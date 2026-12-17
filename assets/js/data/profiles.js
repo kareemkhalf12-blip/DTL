@@ -34,8 +34,8 @@ export async function listPendingMembers(branchId) {
   return data;
 }
 
-// Approve ('active') or reject ('rejected') a member. Returns affected rows.
-export async function setMemberStatus(id, status) {
+// Approve ('active') or reject ('rejected') an account. Returns affected rows.
+export async function setProfileStatus(id, status) {
   const { data, error } = await supabase
     .from('profiles')
     .update({ status })
@@ -43,4 +43,26 @@ export async function setMemberStatus(id, status) {
     .select('id');
   if (error) throw error;
   return data?.length ?? 0;
+}
+
+// Pending supervisor accounts (Super Admin only - enforced by RLS).
+export async function listPendingSupervisors() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, created_at, branches(name), committees(code)')
+    .eq('role', 'supervisor')
+    .eq('status', 'pending')
+    .order('created_at');
+  if (error) throw error;
+  return data;
+}
+
+// Every account (Super Admin only - enforced by RLS).
+export async function listAllProfiles() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, role, status, branches(name), committees(code)')
+    .order('created_at');
+  if (error) throw error;
+  return data;
 }
