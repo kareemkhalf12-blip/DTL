@@ -15,6 +15,52 @@ const showNotice = (message, kind = 'error') => {
   notice.className = `notice notice-${kind}`;
 };
 
+// Branch -> committee chooser (same flow as the DTL gateway): the pick only
+// decides where to return after login; the account itself is unchanged.
+let selectedCommittee = null;
+const chooserBranches = document.getElementById('chooser-branches');
+const chooserCommittees = document.getElementById('chooser-committees');
+const chooserSelected = document.getElementById('chooser-selected');
+
+function targetAfterLogin() {
+  if (!selectedCommittee) return next;
+  return safeReturn(
+    `committee.html?branch=${encodeURIComponent(selectedCommittee.slug)}&committee=${encodeURIComponent(selectedCommittee.code)}`,
+    next
+  );
+}
+
+async function loadChooser() {
+  const [{ data: branches }, { data: committees }] = await Promise.all([
+    supabase.from('branches').select('id, name, slug').order('is_main', { ascending: false }),
+    supabase.from('committees').select('id, branch_id, code, kind')
+  ]);
+  const label = (code) => (code === 'Pharmacy' ? 'فريق الصيدلة' : code);
+  for (const branch of branches ?? []) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chooser-btn';
+    button.textContent = branch.name;
+    button.addEventListener('click', () => {
+      chooserCommittees.hidden = false;
+      chooserCommittees.innerHTML = '';
+      for (const c of (committees ?? []).filter((c) => c.branch_id === branch.id)) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chooser-chip';
+        chip.textContent = label(c.code);
+        chip.addEventListener('click', () => {
+          selectedCommittee = { slug: branch.slug, code: c.code };
+          chooserSelected.hidden = false;
+          chooserSelected.textContent = `هتدخل على: ${branch.name} - ${label(c.code)}`;
+        });
+        chooserCommittees.appendChild(chip);
+      }
+    });
+    chooserBranches.appendChild(button);
+  }
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!isConfigured()) return;
@@ -36,7 +82,7 @@ form.addEventListener('submit', async (event) => {
     showNotice('بيانات الدخول غير صحيحة');
     return;
   }
-  window.location.href = next;
+  window.location.href = targetAfterLogin();
 });
 
 if (!isConfigured()) {
@@ -48,4 +94,5 @@ if (!isConfigured()) {
   supabase.auth.getSession().then(({ data: { session } }) => {
     if (session) window.location.href = next;
   });
+  loadChooser().catch(() => {});
 }

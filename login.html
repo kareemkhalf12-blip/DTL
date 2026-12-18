@@ -29,6 +29,13 @@
         <h2 class="auth-title">تسجيل الدخول</h2>
         <div id="notice" class="notice" hidden></div>
 
+        <div class="chooser">
+            <p class="muted">اختر فرعك ثم لجنتك (اختياري) - هنرجعك لنفس اللجنة بعد الدخول.</p>
+            <div class="chooser-row" id="chooser-branches"></div>
+            <div class="chooser-row" id="chooser-committees" hidden></div>
+            <p class="muted" id="chooser-selected" hidden></p>
+        </div>
+
         <form id="login-form" novalidate>
             <label>البريد الإلكتروني
                 <input name="email" type="email" autocomplete="email" required>

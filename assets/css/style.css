@@ -4,40 +4,40 @@
    ========================================================================== */
 
 :root {
-  /* Core Palette — Deep Medical Navy & Slate */
-  --bg-deep: #041220;
-  --bg-base: #071b2e;
-  --bg-surface: #0c263f;
-  --bg-elevated: #113252;
+  /* Core Palette — Exact Colors from DTL Reference */
+  --bg-deep: #021a30;
+  --bg-base: #012440;
+  --bg-surface: #012f54;
+  --bg-elevated: #053b68;
 
   /* Glassmorphism Surfaces */
-  --glass-bg: rgba(12, 38, 63, 0.68);
-  --glass-bg-strong: rgba(10, 31, 52, 0.86);
-  --glass-hover: rgba(20, 56, 90, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(1, 36, 64, 0.92);
+  --glass-hover: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-strong: rgba(255, 255, 255, 0.28);
 
-  /* Brand Accents */
-  --accent-primary: #f97316;
-  --accent-primary-dark: #ea580c;
-  --accent-primary-soft: rgba(249, 115, 22, 0.16);
-  --accent-teal: #14b8a6;
-  --accent-teal-light: #2dd4bf;
-  --accent-teal-soft: rgba(20, 184, 166, 0.16);
+  /* Brand Accents — Exact Orange & Teal */
+  --accent-primary: #ff692d;
+  --accent-primary-dark: #db4306;
+  --accent-primary-soft: rgba(255, 105, 45, 0.16);
+  --accent-teal: #00b392;
+  --accent-teal-light: #00ffd0;
+  --accent-teal-soft: rgba(0, 255, 208, 0.14);
 
   /* Semantic Status */
-  --status-success: #10b981;
-  --status-success-bg: rgba(16, 185, 129, 0.16);
-  --status-warning: #f59e0b;
-  --status-warning-bg: rgba(245, 158, 11, 0.16);
+  --status-success: #00b392;
+  --status-success-bg: rgba(0, 255, 208, 0.16);
+  --status-warning: #ffaa00;
+  --status-warning-bg: rgba(255, 170, 0, 0.18);
   --status-danger: #ef4444;
-  --status-danger-bg: rgba(239, 68, 68, 0.16);
+  --status-danger-bg: rgba(239, 68, 68, 0.18);
 
   /* Typography */
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-dark: #0f172a;
+  --text-primary: #ffffff;
+  --text-secondary: #d1f4ff;
+  --text-muted: rgba(255, 255, 255, 0.72);
+  --text-dark: #053535;
 
   /* Radii & Shadows */
   --radius-sm: 10px;
@@ -82,11 +82,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-deep);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(20, 184, 166, 0.14), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 10%, rgba(249, 115, 22, 0.1), transparent 55%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(14, 116, 144, 0.18), transparent 60%),
-    linear-gradient(180deg, var(--bg-base) 0%, var(--bg-deep) 100%);
+  background-image: radial-gradient(circle at top center, #0992d2, #012f54 60%, #021a30);
   background-attachment: fixed;
 }
 
@@ -137,11 +133,11 @@ img {
   justify-content: center;
   gap: 6px;
   padding: 10px 18px;
-  background: rgba(4, 18, 32, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(1, 47, 84, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .site-nav .nav-brand {
@@ -289,8 +285,11 @@ img {
   font-weight: 800;
   letter-spacing: 2px;
   line-height: 1.15;
-  color: #ffffff;
-  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(100deg, #ffffff 0%, #9ff6e6 40%, #ffffff 52%, #ffc9ad 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
 }
 
 .hero h2 {
@@ -1632,43 +1631,40 @@ footer {
    ========================================================================== */
 
 html[data-theme="light"] {
-  --bg-deep: #eaf5fb;
-  --bg-base: #f5fbff;
+  --bg-deep: #f7fcff;
+  --bg-base: #effaff;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1fafd;
+  --bg-elevated: #f4fbff;
 
-  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-bg: #ffffff;
   --glass-bg-strong: rgba(255, 255, 255, 0.96);
   --glass-hover: #ffffff;
-  --glass-border: #d4e8f2;
-  --glass-border-strong: #b8d8e8;
+  --glass-border: #d9ecf2;
+  --glass-border-strong: #cfe4ec;
 
   --accent-teal: #008a72;
-  --accent-teal-light: #008a72;
-  --accent-teal-soft: rgba(0, 138, 114, 0.12);
+  --accent-teal-light: #00856e;
+  --accent-teal-soft: rgba(0, 179, 146, 0.1);
 
   --text-primary: #06283d;
-  --text-secondary: #375a6d;
-  --text-muted: #5a7a8c;
+  --text-secondary: #46697b;
+  --text-muted: #6b8794;
 
-  --shadow-sm: 0 4px 12px rgba(6, 40, 61, 0.06);
-  --shadow-md: 0 12px 30px -8px rgba(6, 40, 61, 0.1);
-  --shadow-lg: 0 22px 48px -12px rgba(6, 40, 61, 0.14);
+  --shadow-sm: 0 4px 14px rgba(1, 36, 64, 0.06);
+  --shadow-md: 0 14px 32px rgba(1, 36, 64, 0.08);
+  --shadow-lg: 0 20px 44px rgba(1, 36, 64, 0.12);
 }
 
 html[data-theme="light"] body {
-  background-color: var(--bg-base);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(0, 179, 146, 0.1), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 10%, rgba(249, 115, 22, 0.08), transparent 55%),
-    linear-gradient(180deg, #f5fbff 0%, #e8f5fc 100%);
-  color: var(--text-primary);
+  background-color: #f7fcff;
+  background-image: radial-gradient(circle at top center, #dff6ff, #effaff 45%, #f7fcff);
+  color: #0a2c3f;
 }
 
 html[data-theme="light"] .site-nav {
-  background: rgba(255, 255, 255, 0.9);
-  border-bottom-color: var(--glass-border);
-  box-shadow: 0 6px 24px rgba(6, 40, 61, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid rgba(1, 36, 64, 0.1);
+  box-shadow: 0 10px 30px rgba(1, 36, 64, 0.08);
 }
 
 html[data-theme="light"] .site-nav a:not(.nav-brand) {
@@ -2880,3 +2876,11 @@ html[data-theme="light"] .filter-bar select {
   .contacts { flex-direction:row; overflow-x:auto; }
   .contact-btn { white-space:nowrap; }
 }
+
+/* ---------- LOGIN CHOOSER ---------- */
+.chooser { margin: 0 0 20px; padding: 14px 16px; border-radius: var(--radius-md); background: rgba(255,255,255,.05); border: 1px dashed var(--glass-border-strong); }
+.chooser-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chooser-btn { font-family: inherit; font-weight: 800; padding: 9px 16px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border-strong); background: var(--glass-bg); color: var(--text-primary); cursor: pointer; }
+.chooser-btn:hover { background: var(--glass-hover); }
+.chooser-chip { font-family: inherit; font-weight: 700; font-size: 14px; padding: 7px 13px; border-radius: var(--radius-pill); border: 1px solid var(--glass-border); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.chooser-chip:hover { background: var(--glass-hover); color: var(--text-primary); }
