@@ -26,7 +26,8 @@ const LOADERS = {
   codes: async () => (await import('./hr/codes.js')).renderCodes(),
   'member-documents': async () => (await import('./hr/member-documents.js')).renderMemberDocuments(),
   'member-notes': async () => (await import('./hr/member-notes.js')).renderMemberNotes(),
-  messages: async () => (await import('./messages-view.js')).renderMessages('tab-messages')
+  messages: async () => (await import('./messages-view.js')).renderMessages('tab-messages'),
+  contact: async () => (await import('./contact-admin.js')).renderContactAdmin('tab-contact')
 };
 
 async function switchTab(name) {

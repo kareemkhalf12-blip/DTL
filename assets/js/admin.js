@@ -30,6 +30,7 @@ const LOADERS = {
   projects: async () => (await import('./admin/projects.js')).renderProjects(),
   'team-projects': async () => (await import('./projects-admin.js')).renderProjectsAdmin('tab-team-projects'),
   'admin-codes': async () => (await import('./hr/codes.js')).renderCodes('tab-admin-codes'),
+  contact: async () => (await import('./contact-admin.js')).renderContactAdmin('tab-contact'),
   feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin(),
   board: async () => (await import('./admin/board.js')).renderBoard()
 };

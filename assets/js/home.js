@@ -6,6 +6,8 @@ import { listBranches } from './data/branches.js';
 import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderBranchCard } from './lib/render.js';
 import { latestBoardYear } from './lib/board.js';
 import { subscribeToTable } from './lib/realtime.js';
+import { getContactSettings, getDonationSettings, sendContactMessage } from './data/contact.js';
+import { escapeHtml } from './lib/escape.js';
 
 const EMPTY_ACTIVITIES = '<div class="card">لا توجد أنشطة منشورة بعد</div>';
 const EMPTY_BOARD = '<div class="card">لا يوجد أعضاء مجلس منشورون بعد</div>';
@@ -149,12 +151,52 @@ for (const chip of amountChips) {
 // Direct contact form & WhatsApp
 const contactForm = document.getElementById('directContactForm');
 if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    showToast('تم استلام رسالتك بنجاح! سيتواصل معك فريق DTL قريباً.');
-    contactForm.reset();
+    try {
+      await sendContactMessage({
+        name: document.getElementById('userName')?.value.trim() ?? '',
+        contact: document.getElementById('userContact')?.value.trim() ?? '',
+        subject: document.getElementById('userSubject')?.value ?? '',
+        message: document.getElementById('userMessage')?.value.trim() ?? ''
+      });
+      showToast('تم استلام رسالتك بنجاح! سيتواصل معك فريق DTL قريباً.');
+      contactForm.reset();
+    } catch {
+      showToast('تعذر إرسال الرسالة - حاول مرة أخرى أو استخدم واتساب.');
+    }
   });
 }
+
+// Contact + donation details come from the database (managed by Super Admin / HR / FR).
+async function loadContact() {
+  if (!isConfigured()) return;
+  try {
+    const [contact, donation] = await Promise.all([getContactSettings(), getDonationSettings()]);
+    if (contact) {
+      if (contact.whatsapp_url) document.getElementById('contact-whatsapp')?.setAttribute('href', contact.whatsapp_url);
+      if (contact.email) document.getElementById('contact-email').textContent = contact.email;
+      if (contact.location) document.getElementById('contact-location').textContent = contact.location;
+    }
+    if (donation) {
+      const box = document.getElementById('donation-numbers');
+      if (box) {
+        box.innerHTML = [
+          ['فودافون كاش', donation.vodafone_cash],
+          ['إنستاباي', donation.instapay],
+          ['خط التواصل', donation.hotline],
+          ['الحساب', donation.bank_name]
+        ].filter(([, v]) => v)
+          .map(([k, v]) => `<span class="donation-number"><strong>${k}:</strong> ${escapeHtml(v)}</span>`).join('');
+      }
+      const note = document.getElementById('donation-note-text');
+      if (note && donation.note) note.textContent = donation.note;
+    }
+  } catch {
+    // keep the static content
+  }
+}
+loadContact();
 
 document.getElementById('sendWhatsAppBtn')?.addEventListener('click', () => {
   const name = document.getElementById('userName')?.value.trim() || 'زائر';

@@ -82,3 +82,17 @@ if (!document.getElementById('dtlProgress')) {
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
 }
+
+// HR Committee developer credit pill in every page footer
+const footerEl = document.querySelector('footer');
+if (footerEl && !footerEl.querySelector('.footer-credit')) {
+  const credit = document.createElement('div');
+  credit.className = 'footer-credit';
+  credit.innerHTML = `
+    <div class="credit-pill">
+      <i class="fa-solid fa-code"></i>
+      <span class="credit-label">تم تصميم وبرمجة هذه المنصة بواسطة</span>
+      <span class="credit-name">لجنة الموارد البشرية &nbsp;|&nbsp; HR Committee</span>
+    </div>`;
+  footerEl.appendChild(credit);
+}

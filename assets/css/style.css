@@ -2772,6 +2772,63 @@ html[data-theme="light"] .form-whatsapp-btn {
   font-weight: 700;
 }
 
+/* ---------- Developer / HR Committee Credit Pill ---------- */
+.footer-credit {
+  direction: rtl;
+  max-width: 1200px;
+  margin: 18px auto 0;
+  display: flex;
+  justify-content: center;
+}
+
+.credit-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(0, 255, 208, 0.07), rgba(1, 36, 64, 0.6));
+  border: 1px solid rgba(0, 255, 208, 0.22);
+  border-radius: 50px;
+  padding: 10px 26px;
+}
+
+.credit-pill i {
+  color: var(--accent-teal-light);
+  font-size: 16px;
+}
+
+.credit-pill .credit-label {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.credit-pill .credit-name {
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(90deg, #00ffd0, #ffffff, #00ffd0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+html[data-theme="light"] .credit-pill {
+  background: #ffffff;
+  border-color: #cfe4ec;
+}
+
+html[data-theme="light"] .credit-pill .credit-label {
+  color: #6b8794;
+}
+
+html[data-theme="light"] .credit-pill .credit-name {
+  background: linear-gradient(90deg, #008a72, #06283d, #008a72);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 /* Scroll-to-Top & Toast */
 .scroll-top-btn {
   position: fixed;
@@ -3276,3 +3333,9 @@ html[data-theme="light"] .filter-bar select {
   .admin-sidebar.collapsed .tab-btn .label,
   .admin-sidebar.collapsed .menu-badge { display:initial; }
 }
+
+/* ---------- DONATION NUMBERS ---------- */
+.donation-numbers { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.donation-number { padding:8px 14px; border-radius:var(--radius-pill); background:var(--glass-bg); border:1px solid var(--glass-border-strong); font-weight:700; font-size:.9rem; }
+.donation-number strong { color:var(--accent-teal-light); }
+.message-cell { max-width:340px; overflow-wrap:anywhere; }
