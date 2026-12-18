@@ -17,6 +17,7 @@ const showNotice = (message, kind = 'error') => {
 
 const LOADERS = {
   overview: () => renderHrOverview(profile, showNotice),
+  'my-profile': async () => (await import('./profile-editor.js')).renderProfileEditor(document.getElementById('tab-my-profile'), profile),
   members: async () => (await import('./hr/members.js')).renderHrMembers(profile),
   projects: async () => (await import('./activities-admin.js')).renderActivitiesAdmin(profile, 'tab-projects'),
   courses: async () => (await import('./hr/courses.js')).renderCourses(profile),

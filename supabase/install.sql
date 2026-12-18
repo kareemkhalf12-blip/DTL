@@ -1190,6 +1190,25 @@ create policy "courses write" on courses for all to authenticated
   with check (is_super_admin() or is_hr_supervisor_of(branch_id));
 
 
+-- ===== supabase\migrations\202612170018_avatars.sql =====
+-- Profile photos: every user may upload their own avatar under avatars/<uid>/.
+-- Public read (they are shown across the platform), like the rest of the media bucket.
+
+do $$
+begin
+  if exists (select 1 from pg_namespace where nspname = 'storage') then
+    execute $sql$create policy "avatars insert" on storage.objects for insert to authenticated
+      with check (bucket_id = 'media' and name like 'avatars/%'
+        and (storage.foldername(name))[2] = auth.uid()::text)$sql$;
+    execute $sql$create policy "avatars update" on storage.objects for update to authenticated
+      using (bucket_id = 'media' and name like 'avatars/%'
+        and (storage.foldername(name))[2] = auth.uid()::text)
+      with check (bucket_id = 'media' and name like 'avatars/%'
+        and (storage.foldername(name))[2] = auth.uid()::text)$sql$;
+  end if;
+end $$;
+
+
 -- ===== supabase\seed.sql =====
 insert into branches (name, slug, is_main) values
   ('كوم حمادة', 'komhamada', true),
