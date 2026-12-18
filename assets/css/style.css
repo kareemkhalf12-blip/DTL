@@ -2319,7 +2319,7 @@ html[data-theme="light"] .stat-item {
 /* Donation Two-Column Layout */
 .donation-card-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 28px;
   align-items: start;
   text-align: start;
@@ -3339,3 +3339,17 @@ html[data-theme="light"] .filter-bar select {
 .donation-number { padding:8px 14px; border-radius:var(--radius-pill); background:var(--glass-bg); border:1px solid var(--glass-border-strong); font-weight:700; font-size:.9rem; }
 .donation-number strong { color:var(--accent-teal-light); }
 .message-cell { max-width:340px; overflow-wrap:anywhere; }
+
+/* ---------- MOBILE HARDENING (small phones / long content) ---------- */
+video { max-width: 100%; height: auto; }
+.data-table td, .feedback-item, .message, .project-admin { overflow-wrap: anywhere; }
+.admin-dialog { max-height: 85vh; overflow-y: auto; }
+.admin-content, .messages-layout > *, .conversation { min-width: 0; }
+@media (max-width: 480px) {
+  .site-nav { gap: 4px; }
+  .site-nav a:not(.nav-brand), .site-nav .nav-button { padding: 6px 9px; font-size: 0.8rem; }
+  .section-title { font-size: 1.5rem; }
+  .hero h1 { font-size: 2.6rem; }
+  .brand-sub { display: none; }
+  .kpi-value { font-size: 1.9rem; }
+}
