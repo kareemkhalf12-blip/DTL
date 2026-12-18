@@ -1,5 +1,7 @@
 import { supabase, isConfigured } from './supabase-client.js';
 import { safeNext, safeReturn } from './lib/navigation.js';
+import { committeeIcon } from './lib/render.js';
+import { escapeHtml } from './lib/escape.js';
 
 const form = document.getElementById('login-form');
 const storedReturn = sessionStorage.getItem('DTL_RETURN');
@@ -18,16 +20,37 @@ const showNotice = (message, kind = 'error') => {
 // Branch -> committee chooser (same flow as the DTL gateway): the pick only
 // decides where to return after login; the account itself is unchanged.
 let selectedCommittee = null;
+let selectedRoleTarget = null;
 const chooserBranches = document.getElementById('chooser-branches');
 const chooserCommittees = document.getElementById('chooser-committees');
 const chooserSelected = document.getElementById('chooser-selected');
+const roleEntryButtons = document.querySelectorAll('#role-entry-grid .role-entry-btn');
+
+for (const btn of roleEntryButtons) {
+  btn.addEventListener('click', () => {
+    for (const b of roleEntryButtons) {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    }
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    selectedRoleTarget = safeNext(btn.dataset.target);
+    notice.hidden = true;
+    chooserSelected.hidden = false;
+    chooserSelected.textContent = selectedCommittee
+      ? `نوع الدخول: ${btn.querySelector('strong').textContent} — اللجنة: ${selectedCommittee.branchName} (${selectedCommittee.label})`
+      : `سيتم توجيهك بعد الدخول إلى: ${btn.querySelector('strong').textContent}`;
+  });
+}
 
 function targetAfterLogin() {
-  if (!selectedCommittee) return next;
-  return safeReturn(
-    `committee.html?branch=${encodeURIComponent(selectedCommittee.slug)}&committee=${encodeURIComponent(selectedCommittee.code)}`,
-    next
-  );
+  if (selectedCommittee) {
+    return safeReturn(
+      `committee.html?branch=${encodeURIComponent(selectedCommittee.slug)}&committee=${encodeURIComponent(selectedCommittee.code)}`,
+      selectedRoleTarget || next
+    );
+  }
+  return selectedRoleTarget || next;
 }
 
 async function loadChooser() {
@@ -40,19 +63,21 @@ async function loadChooser() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chooser-btn';
-    button.textContent = branch.name;
+    button.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escapeHtml(branch.name)}`;
     button.addEventListener('click', () => {
+      for (const b of chooserBranches.querySelectorAll('.chooser-btn')) b.classList.toggle('active', b === button);
       chooserCommittees.hidden = false;
       chooserCommittees.innerHTML = '';
       for (const c of (committees ?? []).filter((c) => c.branch_id === branch.id)) {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'chooser-chip';
-        chip.textContent = label(c.code);
+        chip.innerHTML = `<i class="fa-solid ${committeeIcon(c.code, c.kind)}"></i> ${escapeHtml(label(c.code))}`;
         chip.addEventListener('click', () => {
-          selectedCommittee = { slug: branch.slug, code: c.code };
+          for (const ch of chooserCommittees.querySelectorAll('.chooser-chip')) ch.classList.toggle('active', ch === chip);
+          selectedCommittee = { slug: branch.slug, code: c.code, branchName: branch.name, label: label(c.code) };
           chooserSelected.hidden = false;
-          chooserSelected.textContent = `هتدخل على: ${branch.name} - ${label(c.code)}`;
+          chooserSelected.textContent = `هتدخل مباشرة على: ${branch.name} - ${label(c.code)}`;
         });
         chooserCommittees.appendChild(chip);
       }
@@ -64,6 +89,11 @@ async function loadChooser() {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!isConfigured()) return;
+  if (!selectedRoleTarget) {
+    showNotice('يجب اختيار نوع الدخول أولاً: دخول الإشراف أو دخول الأعضاء');
+    document.getElementById('role-entry-grid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   const data = new FormData(form);
   const submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = true;

@@ -30,10 +30,23 @@
         <div id="notice" class="notice" hidden></div>
 
         <div class="chooser">
-            <p class="muted">اختر فرعك ثم لجنتك (اختياري) - هنرجعك لنفس اللجنة بعد الدخول.</p>
+            <p class="chooser-title"><i class="fa-solid fa-door-open"></i> اختر نوع الدخول (مطلوب) *</p>
+            <div class="role-entry-grid" id="role-entry-grid" role="radiogroup" aria-label="نوع الدخول">
+                <button type="button" class="role-entry-btn" data-target="hr.html" aria-pressed="false">
+                    <span class="role-entry-icon"><i class="fa-solid fa-user-tie"></i></span>
+                    <strong>دخول الإشراف</strong>
+                    <small>بوابة المشرفين والإدارة</small>
+                </button>
+                <button type="button" class="role-entry-btn" data-target="dashboard.html" aria-pressed="false">
+                    <span class="role-entry-icon"><i class="fa-solid fa-users"></i></span>
+                    <strong>دخول الأعضاء</strong>
+                    <small>لوحة العضو واللجنة</small>
+                </button>
+            </div>
+            <p class="muted" style="margin-top:12px;"><i class="fa-solid fa-sitemap"></i> أو اختر فرعك ولجنتك للدخول المباشر (اختياري):</p>
             <div class="chooser-row" id="chooser-branches"></div>
             <div class="chooser-row" id="chooser-committees" hidden></div>
-            <p class="muted" id="chooser-selected" hidden></p>
+            <p class="chooser-selected" id="chooser-selected" hidden></p>
         </div>
 
         <form id="login-form" novalidate>

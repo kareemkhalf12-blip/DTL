@@ -27,17 +27,25 @@
     <div class="section-title">منطقة عضو HR</div>
     <div class="notice" id="notice" hidden></div>
 
-    <div class="admin-layout">
+    <div class="member-topbar">
+        <button type="button" class="nav-button" id="drawer-toggle" aria-label="القائمة"><i class="fa-solid fa-bars"></i></button>
+        <button type="button" class="nav-button" id="collapse-toggle" aria-label="تصغير القائمة"><i class="fa-solid fa-angles-right"></i></button>
+    </div>
+
+    <div class="admin-layout" id="member-layout">
         <aside class="admin-sidebar" id="admin-sidebar">
-            <div class="admin-who" id="member-who"></div>
+            <div class="sidebar-head">
+                <div class="admin-who" id="member-who"></div>
+            </div>
             <nav class="admin-menu" id="tab-bar" hidden>
-                <button type="button" class="tab-btn active" data-tab="overview"><i class="fa-solid fa-house"></i> الرئيسية</button>
-                <button type="button" class="tab-btn" data-tab="projects"><i class="fa-solid fa-truck-medical"></i> مشاريعي</button>
-                <button type="button" class="tab-btn" data-tab="profile"><i class="fa-solid fa-id-card"></i> ملفي الشخصي</button>
-                <button type="button" class="tab-btn" data-tab="documents"><i class="fa-solid fa-folder-open"></i> مستنداتي</button>
-                <button type="button" class="tab-btn" data-tab="notes"><i class="fa-solid fa-comment-dots"></i> ملاحظاتي وآرائي</button>
-                <button type="button" class="tab-btn" data-tab="courses"><i class="fa-solid fa-graduation-cap"></i> الكورسات</button>
-                <button type="button" class="tab-btn" data-tab="messages"><i class="fa-solid fa-comments"></i> الرسائل</button>
+                <button type="button" class="tab-btn active" data-tab="overview"><i class="fa-solid fa-house"></i><span class="label">الرئيسية</span></button>
+                <button type="button" class="tab-btn" data-tab="projects"><i class="fa-solid fa-truck-medical"></i><span class="label">مشاريعي</span></button>
+                <button type="button" class="tab-btn" data-tab="profile"><i class="fa-solid fa-id-card"></i><span class="label">ملفي الشخصي</span></button>
+                <button type="button" class="tab-btn" data-tab="documents"><i class="fa-solid fa-folder-open"></i><span class="label">مستنداتي</span></button>
+                <button type="button" class="tab-btn" data-tab="notes"><i class="fa-solid fa-comment-dots"></i><span class="label">الملاحظات والآراء</span></button>
+                <button type="button" class="tab-btn" data-tab="messages"><i class="fa-solid fa-comments"></i><span class="label">الرسائل</span><span class="menu-badge" id="unread-badge" hidden>0</span></button>
+                <button type="button" class="tab-btn" data-tab="courses"><i class="fa-solid fa-graduation-cap"></i><span class="label">الكورسات</span></button>
+                <button type="button" class="tab-btn sidebar-logout" id="sidebar-logout"><i class="fa-solid fa-right-from-bracket"></i><span class="label">تسجيل الخروج</span></button>
             </nav>
         </aside>
 
@@ -47,8 +55,8 @@
             <div class="tab-panel" id="tab-profile" hidden></div>
             <div class="tab-panel" id="tab-documents" hidden></div>
             <div class="tab-panel" id="tab-notes" hidden></div>
-            <div class="tab-panel" id="tab-courses" hidden></div>
             <div class="tab-panel" id="tab-messages" hidden></div>
+            <div class="tab-panel" id="tab-courses" hidden></div>
         </div>
     </div>
 </section>

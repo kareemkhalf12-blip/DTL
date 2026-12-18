@@ -92,7 +92,7 @@ async function boot() {
   container.innerHTML = `
     ${quickLinks}
     <div class="panel">
-      <h3>${escapeHtml(committee.branches.name)} - ${escapeHtml(committeeLabel(committee.code))}</h3>
+      <h3><i class="fa-solid fa-sitemap"></i> ${escapeHtml(committee.branches.name)} — ${escapeHtml(committeeLabel(committee.code))}</h3>
       <div class="kpi-grid">
         <div class="kpi"><span class="kpi-value">${escapeHtml(supervisors.length)}</span><span class="kpi-label">المشرفون</span></div>
         <div class="kpi"><span class="kpi-value">${escapeHtml(regularMembers.length)}</span><span class="kpi-label">الأعضاء</span></div>

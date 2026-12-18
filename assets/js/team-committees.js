@@ -23,9 +23,12 @@ async function load() {
       const pharmacy = list.filter((c) => c.kind === 'pharmacy');
       const card = (c) => renderCommitteeCard({ branchSlug: branch.slug, code: c.code, kind: c.kind });
       return `<div class="panel branch-block">
-        <h3>${escapeHtml(branch.name)}${branch.is_main ? ' <small>الفرع الرئيسي</small>' : ''}</h3>
+        <div class="branch-block-head">
+          <h3><i class="fa-solid ${branch.is_main ? 'fa-hospital' : 'fa-stethoscope'}"></i> ${escapeHtml(branch.name)}${branch.is_main ? ' <small>الفرع الرئيسي</small>' : ''}</h3>
+          <span class="badge">${list.length} لجان</span>
+        </div>
         <div class="committee-grid">${regular.map(card).join('')}</div>
-        ${pharmacy.length ? `<div class="pharmacy-separate"><div class="committee-grid">${pharmacy.map(card).join('')}</div></div>` : ''}
+        ${pharmacy.length ? `<div class="pharmacy-separate"><h4 class="pharmacy-heading"><i class="fa-solid fa-prescription-bottle-medical"></i> فريق الصيدلة</h4><div class="committee-grid">${pharmacy.map(card).join('')}</div></div>` : ''}
       </div>`;
     }).join('');
   } catch {

@@ -54,15 +54,20 @@ export function renderPharmacyCard(pharmacy) {
 }
 
 export function renderProfileCard(profile) {
+  const initial = (profile.full_name || 'M').trim().charAt(0).toUpperCase();
+  const avatar = profile.avatar_url
+    ? `<img src="${escapeHtml(profile.avatar_url)}" alt="${escapeHtml(profile.full_name)}">`
+    : escapeHtml(initial);
   const rows = [
     ['الاسم', profile.full_name],
     ['الدور', ROLE_LABELS[profile.role] ?? profile.role],
     ['الفرع', profile.branch_name ?? '—'],
     ['اللجنة', profile.committee_code ? committeeLabel(profile.committee_code) : '—']
   ];
-  return rows
-    .map(([label, value]) => `<div><span class="muted">${label}:</span> <strong>${escapeHtml(value)}</strong></div>`)
-    .join('')
+  return `<div class="avatar-circle">${avatar}</div>`
+    + rows
+      .map(([label, value]) => `<div><span class="muted">${label}:</span> <strong>${escapeHtml(value)}</strong></div>`)
+      .join('')
     + `<span class="badge ${escapeHtml(profile.status)}">${escapeHtml(STATUS_LABELS[profile.status] ?? profile.status)}</span>`;
 }
 
@@ -125,8 +130,31 @@ export function renderBranchCard(branch) {
   </div>`;
 }
 
+const COMMITTEE_ICONS = {
+  HR: 'fa-users-gear',
+  PR: 'fa-bullhorn',
+  Media: 'fa-photo-film',
+  Medical: 'fa-truck-medical',
+  Scientific: 'fa-book-medical',
+  Training: 'fa-chalkboard-user',
+  IT: 'fa-laptop-code',
+  FR: 'fa-coins',
+  OC: 'fa-handshake',
+  Pharmacy: 'fa-prescription-bottle-medical'
+};
+
+export function committeeIcon(code, kind) {
+  if (kind === 'pharmacy') return 'fa-prescription-bottle-medical';
+  return COMMITTEE_ICONS[code] ?? 'fa-sitemap';
+}
+
 export function renderCommitteeCard({ branchSlug, code, kind }) {
   const label = kind === 'pharmacy' ? 'فريق الصيدلة' : code;
+  const icon = committeeIcon(code, kind);
   const href = `committee.html?branch=${encodeURIComponent(branchSlug)}&amp;committee=${encodeURIComponent(code)}`;
-  return `<a class="committee-card${kind === 'pharmacy' ? ' pharmacy' : ''}" href="${href}">${escapeHtml(label)}</a>`;
+  return `<a class="committee-card${kind === 'pharmacy' ? ' pharmacy' : ''}" href="${href}">
+    <span class="committee-card-icon"><i class="fa-solid ${icon}"></i></span>
+    <span class="committee-card-title">${escapeHtml(label)}</span>
+    <span class="committee-card-sub">الإشراف والأعضاء <i class="fa-solid fa-arrow-left"></i></span>
+  </a>`;
 }

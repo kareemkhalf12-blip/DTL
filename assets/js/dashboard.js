@@ -130,6 +130,14 @@ async function boot() {
     window.location.replace('hr.html'); // the HR supervisor's main page
     return;
   }
+  if (profile.role === 'member' && profile.committee_code === 'HR') {
+    window.location.replace('hr-member.html'); // the HR member's area
+    return;
+  }
+  if (profile.role === 'member' && profile.committee_code === 'HR') {
+    window.location.replace('hr-member.html'); // the HR member's organized portal
+    return;
+  }
   document.getElementById('panels').hidden = false;
   if (canApproveMembers(profile)) renderApprovalsPanel(profile);
   if (canApproveMembers(profile)) renderFeedbackList(document.getElementById('feedback-panel'), { title: 'الآراء والشكاوى' });

@@ -26,6 +26,16 @@ export async function sendMessage({ receiverId, body, attachmentUrl, imageUrl })
   if (error) throw error;
 }
 
+export async function countUnreadMessages() {
+  const { data: { user } } = await supabase.auth.getUser();
+  const { count, error } = await supabase.from('messages')
+    .select('*', { count: 'exact', head: true })
+    .eq('receiver_id', user.id)
+    .is('read_at', null);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function markConversationRead(otherId) {
   const { data: { user } } = await supabase.auth.getUser();
   const { error } = await supabase.from('messages')
