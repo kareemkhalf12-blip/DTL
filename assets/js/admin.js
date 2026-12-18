@@ -42,6 +42,7 @@ async function switchTab(name) {
   for (const panel of document.querySelectorAll('.tab-panel')) {
     panel.hidden = panel.id !== `tab-${name}`;
   }
+  document.getElementById('admin-sidebar').classList.remove('open');
   history.replaceState(null, '', `#${name}`);
   if (loaded.has(name)) return;
   const loader = LOADERS[name];
@@ -56,6 +57,19 @@ async function switchTab(name) {
     showAdminNotice('تعذر تحميل القسم');
   }
 }
+
+// Mobile: the sidebar is a drawer opened by the hamburger and closed on pick/outside click.
+const sidebar = document.getElementById('admin-sidebar');
+const drawerToggle = document.getElementById('admin-drawer-toggle');
+drawerToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  sidebar.classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && e.target !== drawerToggle) {
+    sidebar.classList.remove('open');
+  }
+});
 
 // A tab that writes data can invalidate another already-loaded tab.
 document.addEventListener('admin-data-changed', (event) => {

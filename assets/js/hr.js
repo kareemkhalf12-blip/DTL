@@ -9,6 +9,19 @@ const tabBar = document.getElementById('tab-bar');
 const loaded = new Set();
 let profile = null;
 
+// Mobile drawer
+const hrSidebar = document.getElementById('hr-sidebar');
+const hrDrawerToggle = document.getElementById('hr-drawer-toggle');
+hrDrawerToggle?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  hrSidebar.classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  if (hrSidebar?.classList.contains('open') && !hrSidebar.contains(e.target) && e.target !== hrDrawerToggle) {
+    hrSidebar.classList.remove('open');
+  }
+});
+
 const showNotice = (message, kind = 'error') => {
   notice.hidden = false;
   notice.className = `notice notice-${kind}`;
@@ -37,6 +50,7 @@ async function switchTab(name) {
   for (const panel of document.querySelectorAll('.tab-panel')) {
     panel.hidden = panel.id !== `tab-${name}`;
   }
+  document.getElementById('hr-sidebar')?.classList.remove('open');
   history.replaceState(null, '', `#${name}`);
   if (loaded.has(name)) return;
   const loader = LOADERS[name];

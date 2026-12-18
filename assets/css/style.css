@@ -3152,7 +3152,7 @@ html[data-theme="light"] .admin-menu .tab-btn:hover {
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  .admin-sidebar {
+  .admin-layout:not(#admin-layout):not(#hr-layout):not(#member-layout) .admin-sidebar {
     position: static;
     padding: 12px;
   }
@@ -3161,12 +3161,13 @@ html[data-theme="light"] .admin-menu .tab-btn:hover {
     margin-bottom: 8px;
     font-size: 0.95rem;
   }
-  .admin-menu {
+  /* Horizontal tab row only for layouts that are NOT the admin/hr drawer layouts */
+  .admin-layout:not(#admin-layout):not(#hr-layout):not(#member-layout) .admin-menu {
     flex-direction: row;
     overflow-x: auto;
     padding-bottom: 6px;
   }
-  .admin-menu .tab-btn {
+  .admin-layout:not(#admin-layout):not(#hr-layout):not(#member-layout) .admin-menu .tab-btn {
     white-space: nowrap;
     width: auto;
   }
@@ -3353,3 +3354,70 @@ video { max-width: 100%; height: auto; }
   .brand-sub { display: none; }
   .kpi-value { font-size: 1.9rem; }
 }
+
+/* ---------- ADMIN PAGE: MOBILE DRAWER ---------- */
+#admin-drawer-toggle { display:none; }
+@media (max-width: 900px) {
+  #admin-drawer-toggle { display:inline-flex; }
+  #admin-layout { grid-template-columns:1fr; }
+  #admin-layout .admin-sidebar {
+    position:fixed; top:0; bottom:0; right:0; z-index:70;
+    width:min(290px, 84vw); border-radius:0; overflow-y:auto;
+    transform:translateX(105%); transition:transform .25s ease;
+  }
+  #admin-layout .admin-sidebar.open { transform:translateX(0); box-shadow:var(--shadow-lg); }
+  #admin-layout .admin-menu { flex-direction:column; overflow:visible; }
+}
+
+
+/* ---------- DONATION NUMBERS ---------- */
+.donation-numbers { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.donation-number { padding:8px 14px; border-radius:var(--radius-pill); background:var(--glass-bg); border:1px solid var(--glass-border-strong); font-weight:700; font-size:.9rem; }
+.donation-number strong { color:var(--accent-teal-light); }
+.message-cell { max-width:340px; overflow-wrap:anywhere; }
+
+/* ---------- MOBILE HARDENING (small phones / long content) ---------- */
+video { max-width: 100%; height: auto; }
+.data-table td, .feedback-item, .message, .project-admin { overflow-wrap: anywhere; word-break: break-word; }
+.admin-dialog { max-height: 85vh; overflow-y: auto; }
+.admin-content, .messages-layout > *, .conversation { min-width: 0; }
+img, iframe { max-width: 100%; }
+@media (max-width: 480px) {
+  .site-nav { gap: 4px; }
+  .site-nav a:not(.nav-brand), .site-nav .nav-button { padding: 6px 9px; font-size: 0.8rem; }
+  .section-title { font-size: 1.5rem; }
+  .hero h1 { font-size: 2.6rem; }
+  .brand-sub { display: none; }
+  .kpi-value { font-size: 1.9rem; }
+  .section { padding: 18px 14px; }
+  .about-box, .form-card, .panel { padding: 18px 14px; }
+}
+
+/* ---------- ADMIN / HR: MOBILE DRAWER ---------- */
+.admin-drawer-topbar { display:none; }
+@media (max-width: 900px) {
+  .admin-drawer-topbar { display:flex; }
+  .admin-drawer-toggle { display:inline-flex !important; align-items:center; gap:8px; }
+  #admin-layout, #hr-layout { grid-template-columns:1fr; gap:14px; }
+  #admin-layout .admin-sidebar,
+  #hr-layout .admin-sidebar {
+    position:fixed; top:0; bottom:0; right:0; z-index:120;
+    width:min(300px, 86vw); max-width:86vw;
+    border-radius:0; overflow-y:auto;
+    transform:translateX(110%); transition:transform .25s ease;
+    padding:16px;
+    background: #112843;
+  }
+  html[data-theme="light"] #admin-layout .admin-sidebar,
+  html[data-theme="light"] #hr-layout .admin-sidebar { background:#ffffff; }
+  #admin-layout .admin-sidebar.open,
+  #hr-layout .admin-sidebar.open { transform:translateX(0); box-shadow:var(--shadow-lg); }
+  #admin-layout .admin-menu,
+  #hr-layout .admin-menu { flex-direction:column; overflow:visible; padding-bottom:0; }
+  #admin-layout .admin-menu .tab-btn,
+  #hr-layout .admin-menu .tab-btn { width:100%; white-space:normal; justify-content:flex-start; }
+  .admin-content { min-width:0; overflow-x:hidden; }
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+}
+
+
