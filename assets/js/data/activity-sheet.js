@@ -25,3 +25,12 @@ export async function deleteSheetEntry(id) {
   if (error) throw error;
   ensureAffected(data);
 }
+
+// Every sheet entry with its member (Super Admin / HR - enforced by RLS).
+export async function listAllSheet() {
+  const { data, error } = await supabase.from('member_activity_sheet')
+    .select('id, profile_id, title, notes, activity_date, created_at, profiles(full_name, branches(name), committees(code))')
+    .order('activity_date', { ascending: false });
+  if (error) throw error;
+  return data;
+}

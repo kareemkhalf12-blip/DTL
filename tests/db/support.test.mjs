@@ -86,3 +86,19 @@ test('a response on a closed request is refused', async () => {
   await actAs(db, m1);
   await assert.rejects(db.query(`insert into support_responses (request_id, decision) values ($1,'approved')`, [id]));
 });
+
+test('supervisor edits a request and sees who has not answered', async () => {
+  const { db, cFr, m1, sup, createRequest } = await setup();
+  const id = await createRequest(cFr, 3);
+  await actAs(db, m1);
+  await db.query(`insert into support_responses (request_id, decision) values ($1,'approved')`, [id]);
+
+  await actAs(db, sup);
+  assert.equal((await db.query(`update support_requests set title='محدث' where id=$1 returning id`, [id])).rows.length, 1);
+  const pending = (await db.query('select full_name from support_pending_members($1)', [id])).rows.map((r) => r.full_name);
+  assert.ok(!pending.includes('عضو 1'), 'who answered is not pending');
+  assert.ok(pending.includes('عضو 2'), 'who has not answered is listed');
+
+  await actAs(db, m1);
+  assert.equal((await db.query('select * from support_pending_members($1)', [id])).rows.length, 0, 'members cannot see the roster');
+});

@@ -2,8 +2,8 @@ import { listHrFiles, fileHref } from '../data/hr-files.js';
 import { filterHrFiles } from '../lib/filters.js';
 import { escapeHtml } from '../lib/escape.js';
 
-export async function renderHrFiles() {
-  const panel = document.getElementById('tab-files');
+export async function renderHrFiles(containerId = 'tab-files') {
+  const panel = document.getElementById(containerId);
   panel.innerHTML = `
     <h3 class="panel-title">مستودع ملفات HR</h3>
     <div class="filter-bar">

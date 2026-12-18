@@ -1,7 +1,8 @@
 import { supabase } from './supabase-client.js';
 import {
-  listSupportRequests, listSupportResponses, createSupportRequest, setSupportStatus,
-  respondToRequest, listSupportNotifications, markNotificationsRead
+  listSupportRequests, listSupportResponses, createSupportRequest, updateSupportRequest,
+  setSupportStatus, respondToRequest, listPendingMembers,
+  listSupportNotifications, markNotificationsRead
 } from './data/support.js';
 import { escapeHtml } from './lib/escape.js';
 import { committeeLabel } from './lib/labels.js';
@@ -26,7 +27,8 @@ export async function renderSupport(containerId, profile) {
     <div id="support-notifications"></div>
     ${canCreate ? `
     <form id="support-form" class="admin-form">
-      <h4>طلب دعم جديد</h4>
+      <input type="hidden" name="editingId">
+      <h4 id="support-form-title">طلب دعم جديد</h4>
       <label>اللجنة <select name="committeeId" id="support-committee"></select></label>
       <label>عنوان الطلب <input name="title" required maxlength="120"></label>
       <label>تفاصيل الطلب
@@ -40,7 +42,8 @@ export async function renderSupport(containerId, profile) {
           <option value="urgent">عاجل</option>
         </select>
       </label>
-      <button class="btn-primary" type="submit">فتح الطلب</button>
+      <button class="btn-primary" type="submit" id="support-submit">فتح الطلب</button>
+      <button class="btn-small" type="button" id="support-cancel" hidden>إلغاء التعديل</button>
     </form>` : ''}
     <div class="filter-bar">
       <label>الحالة
@@ -153,9 +156,12 @@ export async function renderSupport(containerId, profile) {
             ${myAnswer ? `<span class="muted">ردك الحالي: ${DECISION[myAnswer]} (تقدر تغيّره قبل الإغلاق)</span>` : ''}` : ''}
           ${canRespond && !isOpen ? `<span class="muted">الطلب ${STATUS[r.status] ?? r.status}</span>` : ''}
           ${canManage && isOpen ? `
+            <button class="btn-small btn-edit support-edit" type="button" data-id="${escapeHtml(r.id)}">تعديل</button>
+            <button class="btn-small support-pending" type="button" data-id="${escapeHtml(r.id)}">لم يردوا</button>
             <button class="btn-small btn-edit support-status" type="button" data-id="${escapeHtml(r.id)}" data-status="closed">إغلاق</button>
             <button class="btn-small btn-delete support-status" type="button" data-id="${escapeHtml(r.id)}" data-status="cancelled">إلغاء</button>` : ''}
         </div>
+        <div class="support-pending-box" data-box="${escapeHtml(r.id)}"></div>
       </div>`;
     }).join('');
   }
@@ -188,40 +194,97 @@ export async function renderSupport(containerId, profile) {
     }
   }
 
+  const resetForm = () => {
+    form?.reset();
+    if (form) form.editingId.value = '';
+    if (document.getElementById('support-form-title')) document.getElementById('support-form-title').textContent = 'طلب دعم جديد';
+    if (document.getElementById('support-submit')) document.getElementById('support-submit').textContent = 'فتح الطلب';
+    if (document.getElementById('support-cancel')) document.getElementById('support-cancel').hidden = true;
+    if (committeeSelect?.disabled) committeeSelect.value = profile.committee_id;
+  };
+
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = new FormData(form);
+    const payload = {
+      title: String(data.get('title') ?? '').trim(),
+      details: String(data.get('details') ?? '').trim(),
+      needed: Number(data.get('needed') ?? 1),
+      deadline: String(data.get('deadline') ?? ''),
+      priority: String(data.get('priority') ?? 'normal')
+    };
+    const editingId = String(data.get('editingId') ?? '');
     try {
-      await createSupportRequest({
-        committeeId: committeeSelect.value,
-        title: String(data.get('title') ?? '').trim(),
-        details: String(data.get('details') ?? '').trim(),
-        needed: Number(data.get('needed') ?? 1),
-        deadline: String(data.get('deadline') ?? ''),
-        priority: String(data.get('priority') ?? 'normal')
-      });
-      form.reset();
-      if (committeeSelect.disabled) committeeSelect.value = profile.committee_id;
-      show('تم فتح طلب الدعم', 'success');
+      if (editingId) {
+        await updateSupportRequest(editingId, payload);
+        show('تم حفظ التعديل', 'success');
+      } else {
+        await createSupportRequest({ committeeId: committeeSelect.value, ...payload });
+        show('تم فتح طلب الدعم', 'success');
+      }
+      resetForm();
       await load();
     } catch {
-      show('تعذر فتح الطلب - تأكد من صلاحياتك');
+      show('تعذر الحفظ - تأكد من صلاحياتك');
     }
   });
+
+  document.getElementById('support-cancel')?.addEventListener('click', resetForm);
 
   listBox.addEventListener('click', async (event) => {
     const button = event.target.closest('button[data-id]');
     if (!button) return;
+    const id = button.dataset.id;
+
+    if (button.classList.contains('support-edit')) {
+      const r = requests.find((x) => x.id === id);
+      if (!r || !form) return;
+      form.editingId.value = r.id;
+      form.title.value = r.title;
+      form.details.value = r.details;
+      form.needed.value = r.needed;
+      form.deadline.value = r.deadline ?? '';
+      form.priority.value = r.priority;
+      document.getElementById('support-form-title').textContent = 'تعديل طلب الدعم';
+      document.getElementById('support-submit').textContent = 'حفظ التعديل';
+      document.getElementById('support-cancel').hidden = false;
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    if (button.classList.contains('support-pending')) {
+      const box = listBox.querySelector(`.support-pending-box[data-box="${id}"]`);
+      if (!box) return;
+      if (box.dataset.loaded === '1') {
+        box.innerHTML = '';
+        box.dataset.loaded = '';
+        return;
+      }
+      button.disabled = true;
+      try {
+        const rows = await listPendingMembers(id);
+        box.dataset.loaded = '1';
+        box.innerHTML = rows.length
+          ? `<div class="muted">لم يردوا (${rows.length}):</div> ` + rows.map((p) => `<span class="badge pending">${escapeHtml(p.full_name)}</span>`).join(' ')
+          : '<span class="muted">كل الأعضاء ردوا.</span>';
+      } catch {
+        show('تعذر تحميل قائمة المنتظرين');
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
+
     button.disabled = true;
     try {
       if (button.classList.contains('support-respond')) {
-        await respondToRequest(button.dataset.id, button.dataset.decision);
+        await respondToRequest(id, button.dataset.decision);
       } else if (button.classList.contains('support-status')) {
         if (!window.confirm(`تأكيد ${button.dataset.status === 'closed' ? 'إغلاق' : 'إلغاء'} الطلب؟`)) {
           button.disabled = false;
           return;
         }
-        await setSupportStatus(button.dataset.id, button.dataset.status);
+        await setSupportStatus(id, button.dataset.status);
       }
       await load();
     } catch {

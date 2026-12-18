@@ -36,6 +36,23 @@ export async function setSupportStatus(id, status) {
   ensureAffected(data);
 }
 
+export async function updateSupportRequest(id, { title, details, needed, deadline, priority }) {
+  const { data, error } = await supabase.from('support_requests')
+    .update({
+      title, details, needed: Number(needed) || 1,
+      deadline: deadline || null, priority: priority || 'normal'
+    })
+    .eq('id', id).select('id');
+  if (error) throw error;
+  ensureAffected(data);
+}
+
+export async function listPendingMembers(requestId) {
+  const { data, error } = await supabase.rpc('support_pending_members', { p_request: requestId });
+  if (error) throw error;
+  return data;
+}
+
 // Upsert: a member may change their answer while the request is open.
 export async function respondToRequest(requestId, decision) {
   const { error } = await supabase.from('support_responses')

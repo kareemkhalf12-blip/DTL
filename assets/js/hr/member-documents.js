@@ -2,8 +2,8 @@ import { listMemberDocuments, markDocumentSeen } from '../data/member-documents.
 import { openFileHref } from '../data/storage.js';
 import { escapeHtml } from '../lib/escape.js';
 
-export async function renderMemberDocuments() {
-  const panel = document.getElementById('tab-member-documents');
+export async function renderMemberDocuments(containerId = 'tab-member-documents') {
+  const panel = document.getElementById(containerId);
   panel.innerHTML = `
     <h3 class="panel-title">ملفات الأعضاء</h3>
     <div class="filter-bar">

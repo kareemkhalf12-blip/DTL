@@ -43,3 +43,12 @@ export async function markConversationRead(otherId) {
     .eq('receiver_id', user.id).eq('sender_id', otherId).is('read_at', null);
   if (error) throw error;
 }
+
+// Super Admin overview of every conversation (read-only - row access enforced by RLS).
+export async function listAllMessages() {
+  const { data, error } = await supabase.from('messages')
+    .select('id, sender_id, receiver_id, body, attachment_url, image_url, read_at, created_at, sender:profiles!messages_sender_id_fkey(full_name), receiver:profiles!messages_receiver_id_fkey(full_name)')
+    .order('created_at', { ascending: false }).limit(500);
+  if (error) throw error;
+  return data;
+}

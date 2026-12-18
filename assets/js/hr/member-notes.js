@@ -1,8 +1,8 @@
 import { listMemberNotes, addNoteReply } from '../data/member-notes.js';
 import { escapeHtml } from '../lib/escape.js';
 
-export async function renderMemberNotes() {
-  const panel = document.getElementById('tab-member-notes');
+export async function renderMemberNotes(containerId = 'tab-member-notes') {
+  const panel = document.getElementById(containerId);
   panel.innerHTML = `
     <h3 class="panel-title">ملاحظات وآراء الأعضاء</h3>
     <div id="notes-notice" class="notice" hidden></div>

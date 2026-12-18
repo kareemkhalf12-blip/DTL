@@ -1529,6 +1529,24 @@ end $$;
 create trigger support_request_audit after insert or update on support_requests
   for each row execute function public.support_request_audit();
 
+-- Who hasn't answered yet: only the requesting committee's supervisor, HR or
+-- Super Admin may ask (the roster is never exposed to members).
+create or replace function public.support_pending_members(p_request uuid)
+returns table (id uuid, full_name text)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.full_name
+  from profiles p
+  join support_requests r on r.id = p_request
+  where p.branch_id = r.branch_id and p.status = 'active' and p.role = 'member'
+    and (is_super_admin() or is_hr_supervisor() or is_committee_supervisor_of(r.committee_id))
+    and not exists (
+      select 1 from support_responses sr
+      where sr.request_id = p_request and sr.profile_id = p.id
+    )
+  order by p.full_name
+$$;
+revoke execute on function public.support_pending_members(uuid) from anon;
+
 
 -- ===== supabase\seed.sql =====
 insert into branches (name, slug, is_main) values
