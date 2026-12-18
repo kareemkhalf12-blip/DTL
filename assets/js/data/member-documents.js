@@ -1,7 +1,8 @@
 import { supabase, ensureAffected } from '../supabase-client.js';
 import { uploadFile } from './storage.js';
 
-const COLUMNS = 'id, profile_id, title, note, url, file_type, status, reviewed_by, reviewed_at, created_at, profiles(full_name, branches(name))';
+// profiles is embedded through profile_id explicitly: reviewed_by is a second FK to profiles.
+const COLUMNS = 'id, profile_id, title, note, url, file_type, status, reviewed_by, reviewed_at, created_at, profiles!member_documents_profile_id_fkey(full_name, branches(name))';
 
 export async function listMemberDocuments() {
   const { data, error } = await supabase.from('member_documents').select(COLUMNS).order('created_at', { ascending: false });
