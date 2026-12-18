@@ -126,7 +126,7 @@ begin
   select branch_id into v_branch from committees where id = new.committee_id;
   if v_branch is null then raise exception 'اللجنة غير موجودة'; end if;
   new.branch_id := v_branch;
-  if new.status in ('fulfilled', 'closed', 'cancelled') and old.status = 'open' then
+  if tg_op = 'UPDATE' and new.status in ('fulfilled', 'closed', 'cancelled') and old.status = 'open' then
     new.closed_at := now();
     new.closed_by := auth.uid();
   end if;

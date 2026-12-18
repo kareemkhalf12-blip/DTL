@@ -104,8 +104,7 @@ export async function renderSupport(containerId, profile) {
         }
         const firstVisible = [...committeeSelect.options].find((o) => !o.hidden);
         if (firstVisible) committeeSelect.value = firstVisible.value;
-      });
-    }
+      });    }
   }
 
   let requests = [];
