@@ -77,13 +77,13 @@ async function boot() {
       ${others.map((c) => `<a class="quick-chip" href="committee.html?branch=${encodeURIComponent(committee.branches.slug)}&amp;committee=${encodeURIComponent(c.code)}">${escapeHtml(committeeLabel(c.code))}</a>`).join('')}
     </div>`;
 
-  // RLS decides which rows come back: a member sees only themselves,
-  // an HR supervisor their branch, Super Admin everyone.
-  const { data: members, error } = await supabase
-    .from('profiles')
-    .select('id, full_name, role, status')
-    .eq('committee_id', committee.id)
-    .order('full_name');
+  // The directory function returns the committee's active supervisors and
+  // members (name + role only) for any signed-in user; `profiles` itself stays
+  // private under RLS.
+  const { data: members, error } = await supabase.rpc('committee_directory', {
+    p_branch_slug: branchSlug,
+    p_committee_code: code
+  });
   if (error) throw error;
 
   const supervisors = members.filter((m) => m.role === 'supervisor');

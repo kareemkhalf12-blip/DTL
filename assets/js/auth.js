@@ -89,11 +89,6 @@ async function loadChooser() {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!isConfigured()) return;
-  if (!selectedRoleTarget) {
-    showNotice('يجب اختيار نوع الدخول أولاً: دخول الإشراف أو دخول الأعضاء');
-    document.getElementById('role-entry-grid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
   const data = new FormData(form);
   const submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = true;
