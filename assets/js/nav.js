@@ -65,3 +65,20 @@ if (themeToggleBtn) {
     }
   });
 }
+
+// Top reading progress bar across all pages
+if (!document.getElementById('dtlProgress')) {
+  const bar = document.createElement('div');
+  bar.id = 'dtlProgress';
+  const fill = document.createElement('span');
+  bar.appendChild(fill);
+  document.body.prepend(bar);
+
+  const updateProgress = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+    fill.style.transform = `scaleX(${ratio})`;
+  };
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+}

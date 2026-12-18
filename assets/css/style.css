@@ -2636,6 +2636,29 @@ html[data-theme="light"] .form-whatsapp-btn {
   }
 }
 
+/* ---------- Reading Progress Bar (from dtl-premium.css) ---------- */
+#dtlProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 3000;
+  pointer-events: none;
+  background: transparent;
+}
+
+#dtlProgress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: right center;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-teal-light));
+  box-shadow: 0 0 12px rgba(0, 255, 208, 0.55);
+  transition: transform 0.08s linear;
+}
+
 /* ---------- ADMIN LAYOUT (sidebar shortcuts) ---------- */
 
 .admin-layout {

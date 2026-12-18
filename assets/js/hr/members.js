@@ -1,4 +1,4 @@
-import { listBranchMembers, setProfileStatus, deleteProfile } from '../data/profiles.js';
+import { listBranchMembers, setProfileStatus, deleteProfile, listPendingMembers } from '../data/profiles.js';
 import { listSheet, addSheetEntry, deleteSheetEntry } from '../data/activity-sheet.js';
 import { escapeHtml } from '../lib/escape.js';
 import { ROLE_LABELS, STATUS_LABELS, membershipLabel, committeeLabel } from '../lib/labels.js';
@@ -7,6 +7,15 @@ import { filterMembers } from '../lib/filters.js';
 export async function renderHrMembers(profile) {
   const panel = document.getElementById('tab-members');
   panel.innerHTML = `
+    <h3 class="panel-title">طلبات انتظار الموافقة</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>الاسم</th><th>الهاتف</th><th>التاريخ</th><th>القرار</th></tr></thead>
+        <tbody id="hr-pending-rows"></tbody>
+      </table>
+    </div>
+    <p id="hr-pending-empty" class="muted" hidden>لا توجد طلبات جديدة</p>
+
     <h3 class="panel-title">الأعضاء - ${escapeHtml(profile.branch_name ?? '')}</h3>
     <div class="filter-bar">
       <label>بحث بالاسم <input id="hr-member-search" type="search" placeholder="اكتب اسم..."></label>
@@ -60,6 +69,47 @@ export async function renderHrMembers(profile) {
       show('تعذر تحميل الأعضاء');
     }
   }
+
+  const pendingBody = document.getElementById('hr-pending-rows');
+  const pendingEmpty = document.getElementById('hr-pending-empty');
+
+  async function loadPending() {
+    pendingBody.innerHTML = '';
+    try {
+      const pending = await listPendingMembers(profile.branch_id);
+      pendingEmpty.hidden = pending.length > 0;
+      for (const p of pending) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(p.full_name)}</td>
+          <td>${escapeHtml(p.phone ?? '—')}</td>
+          <td>${escapeHtml(new Date(p.created_at).toLocaleDateString('ar-EG'))}</td>
+          <td>
+            <button class="btn-small btn-approve pending-act" type="button" data-id="${escapeHtml(p.id)}" data-status="active">موافقة</button>
+            <button class="btn-small btn-reject pending-act" type="button" data-id="${escapeHtml(p.id)}" data-status="rejected">رفض</button>
+          </td>`;
+        pendingBody.appendChild(tr);
+      }
+    } catch {
+      show('تعذر تحميل الطلبات');
+    }
+  }
+
+  pendingBody.addEventListener('click', async (event) => {
+    const button = event.target.closest('.pending-act');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const affected = await setProfileStatus(button.dataset.id, button.dataset.status);
+      if (!affected) throw new Error('no rows');
+      show(button.dataset.status === 'active' ? 'تمت الموافقة على العضو' : 'تم رفض الطلب', 'success');
+      await loadPending();
+      await load();
+    } catch {
+      show('حدث خطأ - تأكد من صلاحياتك');
+      button.disabled = false;
+    }
+  });
 
   async function openSheet(member) {
     sheetBox.hidden = false;
@@ -164,5 +214,6 @@ export async function renderHrMembers(profile) {
   });
 
   search.addEventListener('input', renderRows);
+  await loadPending();
   await load();
 }

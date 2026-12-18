@@ -26,44 +26,44 @@
 
 <section class="section auth-section">
     <div class="form-card">
-        <h2 class="auth-title">إنشاء حساب</h2>
+        <h2 class="auth-title"><i class="fa-solid fa-user-plus"></i> إنشاء حساب</h2>
         <div id="notice" class="notice" hidden></div>
 
         <form id="register-form" novalidate>
-            <label>الاسم بالكامل
+            <label><i class="fa-solid fa-user"></i> الاسم بالكامل
                 <input name="fullName" type="text" autocomplete="name" required>
             </label>
-            <label>رقم الهاتف
+            <label><i class="fa-solid fa-phone"></i> رقم الهاتف
                 <input name="phone" type="tel" autocomplete="tel">
             </label>
-            <label>البريد الإلكتروني
+            <label><i class="fa-solid fa-envelope"></i> البريد الإلكتروني
                 <input name="email" type="email" autocomplete="email" required>
             </label>
-            <label>كلمة المرور
+            <label><i class="fa-solid fa-lock"></i> كلمة المرور
                 <input name="password" type="password" autocomplete="new-password" minlength="8" required>
             </label>
-            <label>الفرع
+            <label><i class="fa-solid fa-location-dot"></i> الفرع
                 <select name="branchId" id="branch-select" required>
                     <option value="">اختر الفرع</option>
                 </select>
             </label>
-            <label>اللجنة
+            <label><i class="fa-solid fa-users"></i> اللجنة
                 <select name="committeeId" id="committee-select" required>
                     <option value="">اختر اللجنة</option>
                 </select>
             </label>
 
             <fieldset class="role-choice">
-                <legend>نوع الحساب</legend>
+                <legend><i class="fa-solid fa-id-badge"></i> نوع الحساب</legend>
                 <label class="inline"><input type="radio" name="role" value="member" checked> عضو</label>
                 <label class="inline"><input type="radio" name="role" value="supervisor"> مشرف</label>
             </fieldset>
 
-            <label id="code-field" hidden>كود المشرف (من مشرف HR)
+            <label id="code-field" hidden><i class="fa-solid fa-key"></i> كود المشرف (من مشرف HR)
                 <input name="code" autocomplete="off" placeholder="DTL-XXXXXX">
             </label>
 
-            <button class="btn-primary" type="submit">إنشاء حساب</button>
+            <button class="btn-primary" type="submit"><i class="fa-solid fa-user-plus"></i> إنشاء حساب</button>
         </form>
 
         <p class="auth-alt">عندك حساب؟ <a href="login.html">تسجيل الدخول</a></p>
