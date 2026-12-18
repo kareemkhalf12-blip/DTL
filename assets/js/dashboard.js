@@ -144,6 +144,8 @@ async function boot() {
   if (profile.role === 'member') renderMemberFeedbackForm();
   if (profile.role === 'member' && profile.committee_code === 'HR') renderHrUploadForm();
   renderCoursesView();
+  document.getElementById('support-panel').hidden = false;
+  (await import('./support-view.js')).renderSupport('support-panel', profile);
   if (profile.committee_code === 'FR') {
     (await import('./contact-admin.js')).renderContactAdmin('contact-panel');
   }

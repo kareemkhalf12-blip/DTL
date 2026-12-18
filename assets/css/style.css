@@ -3421,3 +3421,10 @@ img, iframe { max-width: 100%; }
 }
 
 
+
+/* ---------- SUPPORT LIST ---------- */
+.support-card { margin-bottom: 14px; }
+.support-meta { display:flex; flex-wrap:wrap; gap: 8px 18px; margin: 10px 0; font-size: .88rem; }
+.support-people { display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0; }
+.support-notices { display:grid; gap:8px; }
+.notice-info { border-color: rgba(56,189,248,.45); color: #bae6fd; }

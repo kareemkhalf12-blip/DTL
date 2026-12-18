@@ -23,6 +23,7 @@ const LOADERS = {
   documents: async () => (await import('./hr-member/documents.js')).renderMyDocuments(),
   notes: async () => (await import('./hr-member/notes.js')).renderMyNotes(),
   courses: async () => (await import('./hr-member/courses.js')).renderMemberCourses(),
+  support: async () => (await import('./support-view.js')).renderSupport('tab-support', profile),
   messages: async () => (await import('./messages-view.js')).renderMessages('tab-messages')
 };
 
