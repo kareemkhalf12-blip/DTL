@@ -1,6 +1,7 @@
 import { supabase, isConfigured } from './supabase-client.js';
 import { getOwnProfile, listPendingMembers, setProfileStatus } from './data/profiles.js';
 import { isApproved, isSuperAdmin, isHrSupervisor, isFrSupervisor, isPharmacyTeam, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
+import { renderDashboardMenu } from './dashboard-menu.js';
 import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
 import { renderPharmacyAdmin } from './pharmacy-admin.js';
@@ -155,6 +156,7 @@ async function boot() {
   }
   if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
   if (isPharmacyTeam(profile)) await renderPharmacyAdmin(profile);
+  renderDashboardMenu();
 }
 
 boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));

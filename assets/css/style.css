@@ -3966,3 +3966,22 @@ img, iframe { max-width: 100%; }
 .member-topbar #collapse-toggle:active { transform: scale(0.94); }
 /* hamburger becomes an X while the drawer is open */
 .member-topbar:has(+ #member-layout .admin-sidebar.open) #drawer-toggle i::before { content: "\\f00d"; }
+
+/* ---------- DASHBOARD SIDEBAR MENU (all committees) ---------- */
+.dash-sidebar {
+  position: fixed;
+  top: 0; bottom: 0; right: 0;
+  z-index: 120;
+  width: min(300px, 86vw);
+  max-width: 86vw;
+  padding: 16px;
+  border-radius: 0;
+  overflow-y: auto;
+  background: #112843;
+  transform: translateX(110%);
+  transition: transform .25s ease;
+}
+.dash-sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+html[data-theme="light"] .dash-sidebar { background: #ffffff; }
+.dash-sidebar .admin-menu { flex-direction: column; overflow: visible; }
+.dash-sidebar .admin-menu .tab-btn { width: 100%; justify-content: flex-start; white-space: normal; }
