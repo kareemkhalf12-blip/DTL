@@ -53,3 +53,15 @@ test('starting again closes the previous session', async () => {
   await db.query(`select start_quick_access($1, $2, 'member')`, [b.komhamada, cHr]);
   assert.equal((await db.query('select id from quick_access_sessions where ended_at is null')).rows.length, 1);
 });
+
+test('the viewed profile is only readable with an open session', async () => {
+  const { db, cHr, member, superAdmin } = await setup();
+  await actAs(db, superAdmin);
+  await assert.rejects(db.query('select * from quick_access_profile($1)', [member]), /افتح الوصول السريع/);
+  await db.query(`select start_quick_access(null, $1, 'member', $2)`, [cHr, member]);
+  const { rows } = await db.query('select full_name, committee_code from quick_access_profile($1)', [member]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].committee_code, 'HR');
+  await db.query('select end_quick_access()');
+  await assert.rejects(db.query('select * from quick_access_profile($1)', [member]), /افتح الوصول السريع/);
+});

@@ -1,7 +1,16 @@
 import { supabase, ensureAffected } from '../supabase-client.js';
 
 // Returns the signed-in user's profile with joined branch/committee info.
+// In Quick Access the page is opened with ?view=<profile id>: the server only
+// returns that profile to a Super Admin / HR with an open read-only session.
 export async function getOwnProfile() {
+  const viewId = new URLSearchParams(window.location.search).get('view');
+  if (viewId) {
+    const { data, error } = await supabase.rpc('quick_access_profile', { p_profile: viewId });
+    if (error) throw error;
+    const row = data?.[0];
+    return row ? { ...row } : null;
+  }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
   const { data, error } = await supabase
