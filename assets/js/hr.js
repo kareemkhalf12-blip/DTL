@@ -62,8 +62,8 @@ async function switchTab(name) {
   try {
     await loader(profile);
     loaded.add(name);
-  } catch {
-    showNotice('تعذر تحميل القسم');
+  } catch (err) {    showNotice('تعذر تحميل القسم');
+    if (location.search.includes('view=')) document.getElementById('notice').textContent += ': ' + (err?.message ?? '');
   }
 }
 

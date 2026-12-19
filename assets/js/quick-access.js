@@ -102,18 +102,21 @@ export async function renderQuickAccess(containerId) {
   areaSelect.addEventListener('change', fillProfiles);
   fillCommittees();
 
-  // Same-origin frame: lock every action control (the DB guard is the real rule).
+  // Same-origin frame: lock every action control and stop links/logout from
+  // leaving the view (the DB guard is the real rule).
   frame.addEventListener('load', () => {
-    try {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const lock = () => {
-        doc.querySelectorAll('form button[type="submit"], .btn-primary, .btn-small, .btn-approve, .btn-delete, .btn-edit, input[type="file"], textarea, input:not([type="search"]), select')
-          .forEach((el) => { el.disabled = true; el.title = 'عرض للقراءة فقط'; });
-      };
-      lock();
-      new MutationObserver(lock).observe(doc.body, { childList: true, subtree: true });
-    } catch { /* cross-origin: the server guard still rejects writes */ }
+    let doc;
+    try { doc = frame.contentDocument; } catch { return; }
+    if (!doc) return;
+    const lock = () => {
+      doc.querySelectorAll('form button[type="submit"], .btn-primary, .btn-small, .btn-approve, .btn-delete, .btn-edit, input[type="file"], textarea, input:not([type="search"]), select, .nav-button, #logout-btn, #sidebar-logout')
+        .forEach((el) => { el.disabled = true; el.title = 'عرض للقراءة فقط'; });
+    };
+    doc.addEventListener('click', (event) => {
+      if (event.target.closest('a')) event.preventDefault();
+    }, true);
+    lock();
+    new MutationObserver(lock).observe(doc.body, { childList: true, subtree: true });
   });
 
   form.addEventListener('submit', async (event) => {

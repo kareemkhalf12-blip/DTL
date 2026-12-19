@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dtl-http-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const http=require('http');const fs=require('fs');const path=require('path');const s=http.createServer((req,res)=>{const p=path.join(__dirname,req.url==='/'?'home-page.html':req.url.slice(1));fs.readFile(p,(err,data)=>{if(err){res.writeHead(404);res.end('Not found');return;}res.writeHead(200);res.end(data);});});s.listen(8000);"],
+      "port": 8000,
+      "url": "http://localhost:8000"
+    }
+  ]
+}
