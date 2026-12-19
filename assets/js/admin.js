@@ -33,6 +33,7 @@ const LOADERS = {
   contact: async () => (await import('./contact-admin.js')).renderContactAdmin('tab-contact'),
   support: async () => (await import('./support-view.js')).renderSupport('tab-support', profile),
   'quick-access': async () => (await import('./quick-access.js')).renderQuickAccess('tab-quick-access'),
+  discounts: async () => (await import('./discounts-admin.js')).renderDiscountsAdmin('tab-discounts', profile),
   feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin(),
   board: async () => (await import('./admin/board.js')).renderBoard()
 };

@@ -1,6 +1,6 @@
 import { supabase, isConfigured } from './supabase-client.js';
 import { getOwnProfile, listPendingMembers, setProfileStatus } from './data/profiles.js';
-import { isApproved, isSuperAdmin, isHrSupervisor, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
+import { isApproved, isSuperAdmin, isHrSupervisor, isFrSupervisor, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
 import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
 import { renderPharmaciesAdmin } from './pharmacies-admin.js';
@@ -146,6 +146,10 @@ async function boot() {
   renderCoursesView();
   document.getElementById('support-panel').hidden = false;
   (await import('./support-view.js')).renderSupport('support-panel', profile);
+  if (isFrSupervisor(profile)) {
+    document.getElementById('discounts-panel').hidden = false;
+    (await import('./discounts-admin.js')).renderDiscountsAdmin('discounts-panel', profile);
+  }
   if (profile.committee_code === 'FR') {
     (await import('./contact-admin.js')).renderContactAdmin('contact-panel');
   }
