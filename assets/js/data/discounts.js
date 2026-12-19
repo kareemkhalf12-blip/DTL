@@ -94,3 +94,36 @@ export function discountImageUrl(path) {
   if (/^https?:/i.test(path)) return path;
   return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
+
+// ---------- used by the public discounts page (site.html) ----------
+const SITE_COLUMNS = 'legacy_id, full_name, position, family_members, discount';
+
+export async function getDiscountMember(legacyId) {
+  const { data, error } = await supabase
+    .from('discount_members')
+    .select(SITE_COLUMNS)
+    .eq('legacy_id', legacyId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function getFirstDiscountMember() {
+  const { data, error } = await supabase
+    .from('discount_members')
+    .select(SITE_COLUMNS)
+    .order('legacy_id')
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function listDiscountOffers() {
+  const { data, error } = await supabase
+    .from('discount_offers')
+    .select('provider, offer, sort_order')
+    .order('sort_order');
+  if (error) throw error;
+  return data;
+}
