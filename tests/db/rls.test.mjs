@@ -89,7 +89,7 @@ test('activity permissions: HR manages both branches, others are rejected', asyn
   );
 });
 
-test('pharmacies: only pharmacy supervisors of that branch (or super admin)', async () => {
+test('pharmacies: only the pharmacy team of that branch (super admin reads only)', async () => {
   const { db, b, phA, hrA, memberA, superAdmin } = await setup();
   await actAs(db, phA);
   let res = await db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية') returning id`, [b.komhamada]);
@@ -99,8 +99,7 @@ test('pharmacies: only pharmacy supervisors of that branch (or super admin)', as
   await actAs(db, memberA);
   await assert.rejects(db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية عضو')`, [b.komhamada]), /row-level security/);
   await actAs(db, superAdmin);
-  res = await db.query(`insert into pharmacies (branch_id, name) values ($1,'صيدلية سوبر') returning id`, [b.komhamada]);
-  assert.equal(res.rows.length, 1);
+  await assert.rejects(db.query(`insert into pharmacies (branch_id, name) values ($1,'test')`, [b.komhamada]), /row-level security/);
 });
 
 test('board members: super admin only; public can read', async () => {
