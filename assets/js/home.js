@@ -3,6 +3,8 @@ import { listActivities } from './data/activities.js';
 import { listBoardMembers } from './data/board-members.js';
 import { listPharmacies } from './data/pharmacies.js';
 import { listBranches } from './data/branches.js';
+import { getImpactStats } from './data/impact.js';
+import { getAboutSettings } from './data/about.js';
 import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderBranchCard } from './lib/render.js';
 import { latestBoardYear } from './lib/board.js';
 import { subscribeToTable } from './lib/realtime.js';
@@ -13,6 +15,47 @@ import { escapeHtml } from './lib/escape.js';
 const EMPTY_ACTIVITIES = '<div class="card">لا توجد أنشطة منشورة بعد</div>';
 const EMPTY_BOARD = '<div class="card">لا يوجد أعضاء مجلس منشورون بعد</div>';
 const EMPTY_PHARMACIES = '<div class="card">لا توجد صيدليات منشورة بعد</div>';
+
+async function loadImpactStats() {
+  if (!isConfigured()) return;
+  try {
+    const [stats, about] = await Promise.all([getImpactStats(), getAboutSettings()]);
+    if (stats) {
+      const els = {
+        'stat-beneficiaries': stats.beneficiaries,
+        'stat-volunteers': stats.volunteers,
+        'stat-activities': stats.activities,
+        'stat-branches': stats.branches,
+        'trust-beneficiaries': stats.beneficiaries,
+        'trust-volunteers': stats.volunteers,
+        'trust-activities': stats.activities,
+        'trust-branches': stats.branches,
+        'ticker-beneficiaries': stats.beneficiaries,
+        'ticker-volunteers': stats.volunteers,
+        'ticker-activities': stats.activities,
+        'ticker-branches': stats.branches
+      };
+      for (const [id, val] of Object.entries(els)) {
+        for (const el of document.querySelectorAll(`[data-stat="${id}"]`)) {
+          el.textContent = val;
+        }
+      }
+    }
+    if (about) {
+      const titleEl = document.getElementById('about-title');
+      const subtitleEl = document.getElementById('about-subtitle');
+      const contentEl = document.getElementById('about-content');
+      if (titleEl) titleEl.textContent = about.title;
+      if (subtitleEl) subtitleEl.textContent = about.subtitle;
+      if (contentEl) {
+        // preserve stats grid inside about-content
+        const statsGrid = contentEl.querySelector('.stats-grid');
+        const statsHtml = statsGrid ? statsGrid.outerHTML : '';
+        contentEl.innerHTML = escapeHtml(about.content) + statsHtml;
+      }
+    }
+  } catch { /* ignore */ }
+}
 
 async function loadActivities() {
   const container = document.getElementById('activities');
@@ -79,6 +122,7 @@ loadActivities();
 loadBoardMembers();
 loadPharmacies();
 loadBranches();
+loadImpactStats();
 
 // live updates while the page is open
 subscribeToTable('activities', loadActivities);

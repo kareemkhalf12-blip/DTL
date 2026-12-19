@@ -54,10 +54,10 @@
     </div>
 
     <div class="hero-trust">
-        <div class="hero-trust-item"><i class="fa-solid fa-user-doctor"></i> <strong>+500</strong> طبيب ومتطوع</div>
-        <div class="hero-trust-item"><i class="fa-solid fa-heart-circle-check"></i> <strong>+15,000</strong> مستفيد من خدماتنا</div>
-        <div class="hero-trust-item"><i class="fa-solid fa-truck-medical"></i> <strong>+40</strong> قافلة وحملة</div>
-        <div class="hero-trust-item"><i class="fa-solid fa-location-dot"></i> <strong>2</strong> فرعان بالبحيرة</div>
+        <div class="hero-trust-item"><i class="fa-solid fa-user-doctor"></i> <strong data-stat="trust-volunteers">+500</strong> طبيب ومتطوع</div>
+        <div class="hero-trust-item"><i class="fa-solid fa-heart-circle-check"></i> <strong data-stat="trust-beneficiaries">+15,000</strong> مستفيد من خدماتنا</div>
+        <div class="hero-trust-item"><i class="fa-solid fa-truck-medical"></i> <strong data-stat="trust-activities">+40</strong> قافلة وحملة</div>
+        <div class="hero-trust-item"><i class="fa-solid fa-location-dot"></i> <strong data-stat="trust-branches">2</strong> فرعان بالبحيرة</div>
     </div>
 
     <a href="#about" class="hero-scroll-cue" aria-label="انتقل إلى قسم من نحن">
@@ -105,30 +105,30 @@
 <section class="section" id="about">
     <div class="section-header">
         <span class="section-tag"><i class="fa-solid fa-circle-info"></i> تعرف علينا</span>
-        <h2 class="section-title">من نحن</h2>
-        <p class="section-subtitle">منظومة شبابية طبية تطوعية رائدة تصنع الفارق في المجتمع الطبي والمدني</p>
+        <h2 class="section-title" id="about-title">من نحن</h2>
+        <p class="section-subtitle" id="about-subtitle">منظومة شبابية طبية تطوعية رائدة تصنع الفارق في المجتمع الطبي والمدني</p>
     </div>
 
-    <div class="about-box">
+    <div class="about-box" id="about-content">
         مجموعة من طلاب وخريجي المجال الطبي تهدف إلى تنمية وتطوير أفراد المجتمع الطبي
         عن طريق تقديم خدمات طبية وتوعوية <strong>رائدة ومتميزة</strong> للمجتمع المصري،
         تحت شعارنا الدائم <strong>قادرين نغير</strong>. نعمل من خلال برامج تدريبية متكاملة وقوافل طبية وحملات ميدانية تهدف لتعزيز صحة المجتمع وبناء كوادر طبية مسؤولة.
 
         <div class="stats-grid">
             <div class="stat-item">
-                <div class="stat-number">+15,000</div>
+                <div class="stat-number" data-stat="stat-beneficiaries">+15,000</div>
                 <div class="stat-label">مستفيد من الخدمات الطبية</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">+500</div>
+                <div class="stat-number" data-stat="stat-volunteers">+500</div>
                 <div class="stat-label">طبيب ومتطوع نشط</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">+40</div>
+                <div class="stat-number" data-stat="stat-activities">+40</div>
                 <div class="stat-label">قافلة وحملة توعوية</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">2</div>
+                <div class="stat-number" data-stat="stat-branches">2</div>
                 <div class="stat-label">فروع رئيسية بمحافظة البحيرة</div>
             </div>
         </div>
@@ -312,7 +312,14 @@
 </section>
 
 <!-- FAQ -->
-
+<section class="section sponsors-section" id="home-sponsors">
+    <div class="section-header">
+        <span class="section-tag"><i class="fa-solid fa-handshake"></i> شركاؤنا</span>
+        <h2 class="section-title">Sponsors</h2>
+        <p class="section-subtitle">الراعيون الداعمون لمنظومة Doctors Towards Life</p>
+    </div>
+    <div class="sponsors-grid" id="home-sponsors-grid"></div>
+</section>
 
 <section class="section" id="faq">
     <div class="section-header">
@@ -497,24 +504,6 @@
 
 </main>
 
-<section class="section pharmacy-gallery-section" id="home-pharmacy-gallery">
-    <div class="section-header">
-        <span class="section-tag"><i class="fa-solid fa-prescription-bottle-medical"></i> شيت الدواء</span>
-        <h2 class="section-title">معرض الصيدليات</h2>
-        <p class="section-subtitle">الصيدليات المتعاونة والأدوية اللي أخدناها منها</p>
-    </div>
-    <div class="pharmacy-gallery" id="home-pharmacy-grid"></div>
-</section>
-
-<section class="section sponsors-section" id="home-sponsors">
-    <div class="section-header">
-        <span class="section-tag"><i class="fa-solid fa-handshake"></i> شركاؤنا</span>
-        <h2 class="section-title">Sponsors</h2>
-        <p class="section-subtitle">الراعيون الداعمون لمنظومة Doctors Towards Life</p>
-    </div>
-    <div class="sponsors-grid" id="home-sponsors-grid"></div>
-</section>
-
 
 
 <footer class="site-footer">
@@ -587,6 +576,5 @@
 
 <script type="module" src="assets/js/home.js"></script>
 <script type="module" src="assets/js/nav.js"></script>
-<script type="module" src="assets/js/home-pharmacy.js"></script>
 </body>
 </html>
