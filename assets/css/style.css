@@ -3830,7 +3830,31 @@ img, iframe { max-width: 100%; }
 .admin-drawer-topbar { display:none; }
 @media (max-width: 900px) {
   .admin-drawer-topbar { display:flex; }
-  .admin-drawer-toggle { display:inline-flex !important; align-items:center; gap:8px; }
+  /* Enhanced Drawer Toggle */
+.admin-drawer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-dark));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow-glow-primary);
+  cursor: pointer;
+  transition: all var(--transition-spring);
+}
+
+.admin-drawer-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow-primary), 0 0 20px rgba(255, 107, 53, 0.4);
+}
+
+.admin-drawer-toggle i {
+  font-size: 1.1rem;
+}
   #admin-layout, #hr-layout { grid-template-columns:1fr; gap:14px; }
   #admin-layout .admin-sidebar,
   #hr-layout .admin-sidebar {
@@ -3865,3 +3889,28 @@ img, iframe { max-width: 100%; }
 /* ---------- QUICK ACCESS ---------- */
 .qa-banner { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:10px 14px; border-radius:var(--radius-md); background:#7c2d12; color:#fed7aa; font-weight:800; border:1px solid #ea580c; }
 .qa-frame { width:100%; min-height:80vh; border:1px solid var(--glass-border); border-radius:var(--radius-md); background:var(--bg-surface, #0b1f33); }
+
+/* ---------- ICONIC DRAWER TOGGLE (admin / hr mobile) ---------- */
+.admin-drawer-toggle {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  gap: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  font-size: 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-teal, #2dd4bf));
+  box-shadow: 0 8px 22px rgba(2, 8, 20, 0.35);
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-drawer-toggle i { font-size: 19px; line-height: 1; }
+.admin-drawer-toggle:hover { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(2, 8, 20, 0.45); }
+.admin-drawer-toggle:active { transform: scale(0.94); }
+.admin-drawer-toggle:focus-visible { outline: 3px solid var(--accent-teal-soft, rgba(45, 212, 191, 0.5)); outline-offset: 2px; }
+/* turn the hamburger into an X while the drawer is open */
+.admin-drawer-topbar:has(+ .admin-layout .admin-sidebar.open) .admin-drawer-toggle i::before { content: "\\f00d"; }
