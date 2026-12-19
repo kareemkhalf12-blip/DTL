@@ -1,9 +1,9 @@
 import { supabase, isConfigured } from './supabase-client.js';
 import { getOwnProfile, listPendingMembers, setProfileStatus } from './data/profiles.js';
-import { isApproved, isSuperAdmin, isHrSupervisor, isFrSupervisor, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
+import { isApproved, isSuperAdmin, isHrSupervisor, isFrSupervisor, isPharmacyTeam, canApproveMembers, canManageActivities, canManagePharmacies } from './lib/permissions.js';
 import { escapeHtml } from './lib/escape.js';
 import { renderActivitiesAdmin } from './activities-admin.js';
-import { renderPharmaciesAdmin } from './pharmacies-admin.js';
+import { renderPharmacyAdmin } from './pharmacy-admin.js';
 import { ROLE_LABELS, STATUS_LABELS, committeeLabel } from './lib/labels.js';
 import { renderProfileCard } from './lib/render.js';
 import { renderMemberFeedbackForm, renderFeedbackList } from './member-feedback.js';
@@ -154,7 +154,7 @@ async function boot() {
     (await import('./contact-admin.js')).renderContactAdmin('contact-panel');
   }
   if (canManageActivities(profile)) await renderActivitiesAdmin(profile);
-  if (canManagePharmacies(profile)) await renderPharmaciesAdmin(profile);
+  if (isPharmacyTeam(profile)) await renderPharmacyAdmin(profile);
 }
 
 boot().catch(() => showNotice('حدث خطأ أثناء تحميل الصفحة'));

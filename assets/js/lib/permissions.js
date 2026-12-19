@@ -13,6 +13,7 @@ export const canManagePharmacies = (p) => isSuperAdmin(p) || (isApproved(p) && p
 // HR supervisor scope (mirrors is_hr_supervisor() in the database).
 export const isHrSupervisor = (p) => isApproved(p) && p.role === 'supervisor' && p.committee_code === 'HR';
 export const isFrSupervisor = (p) => isApproved(p) && p.role === 'supervisor' && p.committee_code === 'FR';
+export const isPharmacyTeam = (p) => isApproved(p) && p.committee_code === 'Pharmacy';
 export const canManageProjects = (p) => isSuperAdmin(p) || isHrSupervisor(p);
 export const canManageCodes = (p) => isSuperAdmin(p) || isHrSupervisor(p);
 export const canManageCourses = (p) => isSuperAdmin(p) || isHrSupervisor(p);
