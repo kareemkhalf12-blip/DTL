@@ -7,6 +7,7 @@ import { renderActivityCard, renderBoardMemberCard, renderPharmacyCard, renderBr
 import { latestBoardYear } from './lib/board.js';
 import { subscribeToTable } from './lib/realtime.js';
 import { getContactSettings, getDonationSettings, sendContactMessage } from './data/contact.js';
+import { listHomeSponsors, discountImageUrl } from './data/discounts.js';
 import { escapeHtml } from './lib/escape.js';
 
 const EMPTY_ACTIVITIES = '<div class="card">لا توجد أنشطة منشورة بعد</div>';
@@ -197,6 +198,26 @@ async function loadContact() {
   }
 }
 loadContact();
+
+// Sponsors: only the discounts/partners the FR supervisor marked for the home page.
+async function loadSponsors() {
+  const box = document.getElementById('home-sponsors-grid');
+  if (!box || !isConfigured()) return;
+  try {
+    const rows = await listHomeSponsors();
+    document.getElementById('home-sponsors').hidden = rows.length === 0;
+    box.innerHTML = rows.map((s) => `
+      <div class="sponsor-card">
+        ${s.image_url
+          ? `<img class="sponsor-img" src="${escapeHtml(discountImageUrl(s.image_url))}" alt="${escapeHtml(s.provider)}" loading="lazy">`
+          : `<span class="sponsor-placeholder"><i class="fa-solid fa-handshake-angle"></i></span>`}
+        <span class="sponsor-name">${escapeHtml(s.provider)}</span>
+      </div>`).join('');
+  } catch {
+    document.getElementById('home-sponsors').hidden = true;
+  }
+}
+loadSponsors();
 
 document.getElementById('sendWhatsAppBtn')?.addEventListener('click', () => {
   const name = document.getElementById('userName')?.value.trim() || 'زائر';
