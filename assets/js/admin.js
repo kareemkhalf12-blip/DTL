@@ -31,6 +31,7 @@ const LOADERS = {
   'team-projects': async () => (await import('./projects-admin.js')).renderProjectsAdmin('tab-team-projects'),
   'admin-codes': async () => (await import('./hr/codes.js')).renderCodes('tab-admin-codes'),
   contact: async () => (await import('./contact-admin.js')).renderContactAdmin('tab-contact'),
+  content: async () => (await import('./admin/content.js')).renderContentAdmin('tab-content'),
   support: async () => (await import('./support-view.js')).renderSupport('tab-support', profile),
   'quick-access': async () => (await import('./quick-access.js')).renderQuickAccess('tab-quick-access'),
   discounts: async () => (await import('./discounts-admin.js')).renderDiscountsAdmin('tab-discounts', profile),
@@ -64,14 +65,14 @@ async function switchTab(name) {
 // Mobile: the sidebar is a drawer opened by the hamburger and closed on pick/outside click.
 const sidebar = document.getElementById('admin-sidebar');
 const drawerToggle = document.getElementById('admin-drawer-toggle');
-drawerToggle.addEventListener('click', (e) => {
-  e.stopPropagation();
+drawerToggle.addEventListener('click', () => {
   sidebar.classList.toggle('open');
 });
 document.addEventListener('click', (e) => {
-  if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && e.target !== drawerToggle) {
-    sidebar.classList.remove('open');
-  }
+  if (!sidebar.classList.contains('open')) return;
+  // the click may land on the icon inside the button, not the button itself
+  if (sidebar.contains(e.target) || drawerToggle.contains(e.target)) return;
+  sidebar.classList.remove('open');
 });
 
 // A tab that writes data can invalidate another already-loaded tab.
@@ -139,6 +140,8 @@ async function boot() {
   setSidebar(true);
   document.getElementById('admin-who').textContent = profile.full_name;
   document.getElementById('tab-bar').hidden = false;
+  // A forgotten Quick Access session would keep the whole platform read-only.
+  await supabase.rpc('end_quick_access').catch(() => {});
   const hash = window.location.hash.slice(1);
   await switchTab(Object.hasOwn(LOADERS, hash) ? hash : 'overview');
 }

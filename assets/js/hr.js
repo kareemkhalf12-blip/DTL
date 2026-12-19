@@ -12,14 +12,13 @@ let profile = null;
 // Mobile drawer
 const hrSidebar = document.getElementById('hr-sidebar');
 const hrDrawerToggle = document.getElementById('hr-drawer-toggle');
-hrDrawerToggle?.addEventListener('click', (e) => {
-  e.stopPropagation();
+hrDrawerToggle?.addEventListener('click', () => {
   hrSidebar.classList.toggle('open');
 });
 document.addEventListener('click', (e) => {
-  if (hrSidebar?.classList.contains('open') && !hrSidebar.contains(e.target) && e.target !== hrDrawerToggle) {
-    hrSidebar.classList.remove('open');
-  }
+  if (!hrSidebar?.classList.contains('open')) return;
+  if (hrSidebar.contains(e.target) || hrDrawerToggle.contains(e.target)) return;
+  hrSidebar.classList.remove('open');
 });
 
 const showNotice = (message, kind = 'error') => {

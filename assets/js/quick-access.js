@@ -32,7 +32,10 @@ export async function renderQuickAccess(containerId) {
     <div id="qa-stage" hidden>
       <div class="qa-banner">
         <span id="qa-banner-text"></span>
-        <button type="button" id="qa-exit" class="btn-small btn-delete"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج</button>
+        <span class="row-actions">
+          <button type="button" id="qa-reload" class="btn-small"><i class="fa-solid fa-rotate-right"></i> تحديث</button>
+          <button type="button" id="qa-exit" class="btn-small btn-delete"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج</button>
+        </span>
       </div>
       <iframe id="qa-frame" class="qa-frame" title="الوصول السريع"></iframe>
     </div>`;
@@ -104,10 +107,12 @@ export async function renderQuickAccess(containerId) {
 
   // Same-origin frame: lock every action control and stop links/logout from
   // leaving the view (the DB guard is the real rule).
+  const lockedDocs = new WeakSet();
   frame.addEventListener('load', () => {
     let doc;
     try { doc = frame.contentDocument; } catch { return; }
-    if (!doc) return;
+    if (!doc || lockedDocs.has(doc)) return;
+    lockedDocs.add(doc);
     const lock = () => {
       doc.querySelectorAll('form button[type="submit"], .btn-primary, .btn-small, .btn-approve, .btn-delete, .btn-edit, input[type="file"], textarea, input:not([type="search"]), select, .nav-button, #logout-btn, #sidebar-logout')
         .forEach((el) => { el.disabled = true; el.title = 'عرض للقراءة فقط'; });
@@ -145,6 +150,10 @@ export async function renderQuickAccess(containerId) {
     } catch {
       show('تعذر فتح الوصول السريع');
     }
+  });
+
+  document.getElementById('qa-reload').addEventListener('click', () => {
+    if (frame.src && frame.src !== 'about:blank') frame.src = frame.src;
   });
 
   document.getElementById('qa-exit').addEventListener('click', async () => {
