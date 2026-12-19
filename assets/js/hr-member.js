@@ -66,6 +66,12 @@ document.getElementById('collapse-toggle').addEventListener('click', () => {
 document.getElementById('drawer-toggle').addEventListener('click', () => {
   sidebar.classList.toggle('open');
 });
+document.addEventListener('click', (event) => {
+  const toggle = document.getElementById('drawer-toggle');
+  if (!sidebar.classList.contains('open')) return;
+  if (sidebar.contains(event.target) || toggle?.contains(event.target)) return;
+  sidebar.classList.remove('open');
+});
 
 // Unread messages badge, kept live.
 async function loadUnread() {

@@ -3937,3 +3937,32 @@ img, iframe { max-width: 100%; }
 .sub-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
 .sub-panel[hidden] { display:none; }
 .pager { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px; }
+
+/* ---------- MEMBER AREA: ICONIC TOPBAR BUTTONS ---------- */
+.member-topbar #drawer-toggle,
+.member-topbar #collapse-toggle {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, filter 0.18s ease, background 0.18s ease;
+}
+.member-topbar #drawer-toggle {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-teal, #2dd4bf));
+  box-shadow: 0 8px 22px rgba(2, 8, 20, 0.35);
+}
+.member-topbar #collapse-toggle {
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-bg);
+}
+.member-topbar #drawer-toggle:hover,
+.member-topbar #collapse-toggle:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.member-topbar #drawer-toggle:active,
+.member-topbar #collapse-toggle:active { transform: scale(0.94); }
+/* hamburger becomes an X while the drawer is open */
+.member-topbar:has(+ #member-layout .admin-sidebar.open) #drawer-toggle i::before { content: "\\f00d"; }
