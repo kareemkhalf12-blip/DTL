@@ -35,6 +35,8 @@ const LOADERS = {
   support: async () => (await import('./support-view.js')).renderSupport('tab-support', profile),
   'quick-access': async () => (await import('./quick-access.js')).renderQuickAccess('tab-quick-access'),
   discounts: async () => (await import('./discounts-admin.js')).renderDiscountsAdmin('tab-discounts', profile),
+  structure: async () => (await import('./admin/manage.js')).renderStructureAdmin('tab-structure'),
+  accounts: async () => (await import('./admin/manage.js')).renderAccountsAdmin('tab-accounts'),
   feedback: async () => (await import('./admin/feedback.js')).renderFeedbackAdmin(),
   board: async () => (await import('./admin/board.js')).renderBoard()
 };
